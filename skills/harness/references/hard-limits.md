@@ -1,6 +1,6 @@
 # Detecting Hard Limits from Config Files
 
-WHEN the agent builds or updates an `AGENTS.md`, the agent SHALL scan the repository for already-configured hard limits, compare them with the limits the user or an existing `AGENTS.md` claims, and report conflicts explicitly.
+WHEN the agent builds or updates an `AGENTS.md`, the agent SHALL scan the repository for already-configured hard limits, and compare them with the limits the user or a harness document states.
 
 ## Files and keys to scan
 
@@ -26,30 +26,14 @@ WHEN `harness-scan` lists an entry in `unreadable`, the agent SHALL report the f
 
 ## What to do with detected limits
 
-1. The agent SHALL extract only values that are explicitly set in config files and SHALL NOT guess defaults.
-2. WHEN the user or an existing `AGENTS.md` also gave a limit, the agent SHALL compare the two.
-3. IF the two values conflict, THEN the agent SHALL tell the user exactly where the conflict is and ask which value wins.
-4. IF the limit exists only in the config file and the user has not stated one, THEN the agent SHALL propose adopting the config value in `AGENTS.md`.
-5. IF the limit is stated only by the user and not enforced by a tool, THEN the agent SHALL note that it is a manual rule.
+A limit lives in one place: the tool config when a tool enforces it, `harness/` otherwise.
 
-## Inconsistency report format
-
-WHEN the agent finds conflicts, the agent SHALL present them like this before drafting the AGENTS.md:
-
-```
-I found these configured limits:
-- Line length: 100 (from ruff.toml)
-- Max file lines: 500 (from ESLint max-lines)
-
-Inconsistencies with your request:
-- You asked for line length 88, but ruff.toml sets 100.
-  Which value should AGENTS.md use?
-```
-
-The agent SHALL proceed with the draft only after the user resolves the conflict or explicitly asks the agent to pick one.
+1. The agent SHALL treat only values explicitly set in config files as configured limits.
+2. WHEN a tool enforces a limit, the agent SHALL leave it out of `AGENTS.md` and `harness/`.
+3. IF a limit stated by the user or a harness document conflicts with the configured value, THEN the tool SHALL win: the agent SHALL remove the harness line and report both values with their sources, without asking.
+4. WHEN no tool enforces a limit stated by the user, the agent SHALL record it in `harness/` as a manual rule.
 
 ## Example
 
-User says: "Functions should be ≤ 100 lines."
-The agent runs `harness-scan`. Pylint in `pyproject.toml` sets `max-statements = 50`, which is stricter.
-Action: difference reported, with a proposal to use the stricter value or revise the tool config.
+User says: "Line length is 88." `harness-scan` reports 100 from `ruff.toml`.
+Action: report that `ruff.toml` sets 100 and keep it. Neither value goes into `harness/`.

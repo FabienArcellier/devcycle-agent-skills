@@ -57,7 +57,7 @@ project-root/
     ├── technology.md            ← stack, tooling, build/test/lint commands, Agent workflow
     ├── organization.md          ← directory structure, module boundaries
     ├── guidelines.md            ← architecture rules, design charter, rules by namespace, Skills
-    ├── hard-limits.md           ← hard limits enforced in the project
+    ├── hard-limits.md           ← hard limits no tool enforces
     └── security.md              ← security rules
 ```
 
@@ -85,7 +85,7 @@ The full ordered workflow — discovery, draft, sommaire, confirmation, write, v
 
 - **[references/agents.template.md](references/agents.template.md)** - Output template, frontmatter schema and Agent capabilities block
 - **[references/agent-writing.md](references/agent-writing.md)** - Writing levers for harness documents and the AGENTS.md sommaire
-- **[references/hard-limits.md](references/hard-limits.md)** - How to detect hard limits from config files and resolve conflicts
+- **[references/hard-limits.md](references/hard-limits.md)** - How to detect configured hard limits and where each limit lives
 
 ## Examples
 

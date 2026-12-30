@@ -35,7 +35,7 @@ One-sentence description of what this project contains and why it exists.
 - [harness/technology.md](harness/technology.md) - Technology stack, tooling, build/test/lint commands
 - [harness/organization.md](harness/organization.md) - Repository organization, directory structure, module boundaries
 - [harness/guidelines.md](harness/guidelines.md) - Architecture rules, design charter, rules by namespace
-- [harness/hard-limits.md](harness/hard-limits.md) - Hard limits enforced in the project
+- [harness/hard-limits.md](harness/hard-limits.md) - Hard limits no tool enforces
 - [harness/security.md](harness/security.md) - Security rules
 
 ## Agent capabilities
@@ -144,7 +144,7 @@ The agent skills available in this project and where they are documented. WHEN a
 ```markdown
 ---
 title: Hard Limits
-description: Hard limits enforced in the project
+description: Hard limits no tool enforces
 ---
 
 # Hard Limits
@@ -154,7 +154,7 @@ description: Hard limits enforced in the project
 - Files: <= N lines
 ```
 
-The agent SHALL include only limits the team actually enforces and cannot be inferred from config files.
+The agent SHALL include only the manual rules of [hard-limits.md](hard-limits.md).
 
 ### harness/security.md
 

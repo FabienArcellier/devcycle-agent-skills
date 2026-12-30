@@ -31,11 +31,11 @@ A contributor or an agent cannot read the reason of a choice in the files.
 
 | Decision | File | Role |
 |----------|------|------|
-| adr-0001-01 | [scripts/adr_summary.py](../../scripts/adr_summary.py) | `build_table`: generates the summary |
-| adr-0001-01 | [scripts/adr_check_links.py](../../scripts/adr_check_links.py) | `main`: finds dead links |
+| adr-0001-01 | [test_adr_summary_should_be_up_to_date.py](../../tests/checks/test_adr_summary_should_be_up_to_date.py) | `build_table`: generates the summary |
+| adr-0001-01 | [test_adr_links_should_resolve.py](../../tests/checks/test_adr_links_should_resolve.py) | `test_adr_links_should_resolve`: finds dead links |
 
 ## Enforcement
 
 | Decision | Relay |
 |----------|-------|
-| adr-0001-01 | [harness/harness-docs-adr.md](../../harness/harness-docs-adr.md), `python3 scripts/adr_summary.py --check` |
+| adr-0001-01 | [harness/harness-docs-adr.md](../../harness/harness-docs-adr.md), [test_adr_summary_should_be_up_to_date.py](../../tests/checks/test_adr_summary_should_be_up_to_date.py), [test_adr_links_should_resolve.py](../../tests/checks/test_adr_links_should_resolve.py) |

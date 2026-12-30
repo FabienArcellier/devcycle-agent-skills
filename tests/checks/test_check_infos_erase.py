@@ -1,4 +1,4 @@
-"""Tests of scripts/check_infos_erase.py against throwaway git repositories."""
+"""Tests of check_infos_erase.py against throwaway git repositories."""
 
 import os
 import subprocess
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[2] / 'scripts' / 'check_infos_erase.py'
+SCRIPT = Path(__file__).resolve().with_name('check_infos_erase.py')
 
 
 class Repo:

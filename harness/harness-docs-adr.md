@@ -48,7 +48,7 @@ Create the file:
 - Name: `docs/adr/<id>-<capability>[-<sub-capability>].md`. Only exception: `0001-record-architecture-decisions.md`.
 - Front matter: `title` (the capability, no number), `summary` (one sentence on one line saying what the ADR covers), `status: Applied`. No `Status` section.
 - H1: `# <n>. <title>`, then `Date: <YYYY-MM-DD>`.
-- Regenerate the summary: `python3 scripts/adr_summary.py`.
+- Regenerate the summary: `python3 tests/checks/test_adr_summary_should_be_up_to_date.py`.
 
 Fill the sections:
 

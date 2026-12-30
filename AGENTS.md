@@ -13,6 +13,7 @@ Agent skills that manage the development cycle, installed with the `skills` CLI 
 - [harness/skillsh-pack.md](harness/skillsh-pack.md) - Skill packaging rules to apply before adding or changing a file under skills/
 - [harness/technology.md](harness/technology.md) - Tooling and commands for setup, tests, git hooks, site preview and published skills
 - [harness/tests-guideline.md](harness/tests-guideline.md) - Test levels, fixtures, pytest writing conventions and test commands
+- [harness/work-review.md](harness/work-review.md) - Work review commands and checks that validate a change before reporting it done
 
 ## Agent capabilities
 

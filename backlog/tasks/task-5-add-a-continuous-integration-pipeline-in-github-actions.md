@@ -22,7 +22,7 @@ The workflow runs the commands of the `## Commands` table in `harness/work-revie
 
 ### Risks
 
-- CI has no `.env`: `scripts/check_infos_erase.py` prints a warning and exits 0, so CI does not enforce the `INFOS_ERASE` guard.
+- CI has no `.env`: `tests/checks/check_infos_erase.py` prints a warning and exits 0, so CI does not enforce the `INFOS_ERASE` guard.
 - Tests that pass on the developer machine can fail on a clean runner (git identity, `opencode` or other global tools absent).
 - `npx skills add . --list` downloads a third-party package on each run.
 - `.github/workflows/pages.yml` deploys `site/` on push to `main` independently of the CI result.
@@ -43,6 +43,10 @@ Each command of the table appears in `ci.yml` and exits 0 locally. `uv run` carr
 
 `rg -n "no CI|No CI" harness AGENTS.md README.md` returns nothing.
 
+- [ ] Record the workflow in `docs/adr/0004-engineering-practices-validation.md`
+
+The ADR links `.github/workflows/ci.yml` for adr-0004-04, `rg -n "task-5" docs/adr` returns nothing, and `uv run pytest tests/checks` exits 0.
+
 - [ ] Verify the workflow on GitHub
 
 The CI run of the pushed branch or pull request is green (`gh run list --workflow ci.yml`). The push needs the user's approval.
@@ -52,6 +56,7 @@ The CI run of the pushed branch or pull request is green (`gh run list --workflo
 - `.github/workflows/ci.yml` (new)
 - `harness/technology.md`
 - `harness/work-review.md`
+- `docs/adr/0004-engineering-practices-validation.md`
 
 ### Test Plan
 
@@ -73,5 +78,4 @@ The CI run of the pushed branch or pull request is green (`gh run list --workflo
 
 ## Further consideration
 
-- Enforce `INFOS_ERASE` in CI through a repository secret. The check then needs the full history (`fetch-depth: 0`).
 - Make the Pages deployment depend on a green CI run.

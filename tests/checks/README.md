@@ -16,7 +16,8 @@
 
 ## Exception
 
-- `test_check_infos_erase.py` guards the repository against the `INFOS_ERASE` values. It holds several test functions and runs `scripts/check_infos_erase.py` on throwaway git repositories, because reading files cannot prove that the guard works. It does not follow the module, docstring and failure message rules above.
+- `test_check_infos_erase.py` guards the repository against the `INFOS_ERASE` values. It holds several test functions and runs `check_infos_erase.py`, the command of the git hooks, on throwaway git repositories, because reading files cannot prove that the guard works. It does not follow the module, docstring and failure message rules above.
+- `test_adr_summary_should_be_up_to_date.py` also regenerates the summary when run as a script, so that the check and the generator share one code.
 
 ## Run the checks
 

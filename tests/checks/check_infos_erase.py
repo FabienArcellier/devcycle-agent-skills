@@ -47,7 +47,7 @@ do not remove a value from {VARIABLE}, never write a value in a tracked file.
       For an author identity, add --mailmap <mailmap-file>.
    e. git-filter-repo removes the "origin" remote: add it again.
    f. Restore the uncommitted changes, without the values.
-4. Check: uv run python scripts/check_infos_erase.py
+4. Check: uv run python tests/checks/check_infos_erase.py
 5. Delete the replacements file. Tell the user where the backup is: it still
    contains the values.
 6. Ask the user before any force push. If the history was already pushed, tell

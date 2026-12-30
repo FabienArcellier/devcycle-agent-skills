@@ -6,7 +6,7 @@ flags:
   planned: true
   implemented: true
   reviewed: true
-  done: false
+  done: true
 ---
 
 ## Description

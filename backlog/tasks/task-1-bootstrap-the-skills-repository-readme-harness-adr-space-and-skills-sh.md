@@ -45,7 +45,7 @@ This task lays the foundation: an English repository, a short README, a harness,
 
 - [ ] Write an ADR on the packaging format of the skills
 
-The ADR is listed in `docs/adr/README.md` and states the repository layout, the `SKILL.md` requirements, the `skills` CLI source formats and install commands from https://github.com/vercel-labs/skills/blob/main/docs/commands.md, the role of `skills.sh.json`, the pack publication process and the source URLs, each decision with an `[adr-xxxx-yy]` identifier and a reason.
+The ADR is listed in `docs/adr/README.md` and states the repository layout, the `SKILL.md` requirements, the `skills` CLI source formats and install commands from https://github.com/vercel-labs/skills/blob/main/docs/commands.md, the discovery rules from https://github.com/vercel-labs/skills/blob/main/docs/creating-skills.md, the role of `skills.sh.json`, the pack publication process and the source URLs, each decision with an `[adr-xxxx-yy]` identifier and a reason.
 
 - [ ] Write `harness/skillsh-pack.md`: the guidelines a contributor follows, derived from the packaging ADR
 
@@ -88,8 +88,8 @@ The workflow uploads `site/` only, and `README.md` links the site URL.
 - Packaging facts, read on 2026-12-30:
   - https://www.skills.sh/docs/packs: each skill needs a `SKILL.md` with `name` and `description` frontmatter. The pack builder skips invalid skill files, binary files and files larger than 2 MB. A pack is unlisted, not access-controlled: it holds no secret. Install with `npx skills add https://skills.sh/p/<pack-id>`.
   - https://github.com/vercel-labs/skills/blob/main/docs/commands.md: the CLI reference named by the user. `skills add` accepts `owner/repo`, a tag or SHA pin (`owner/repo@v1.2.3`) and a direct skill path (`.../tree/main/skills/<name>`); `--list` previews the skills of a source. It does not specify the full repository discovery rules.
-  - https://www.skills.sh/docs/customize: an optional root `skills.sh.json` groups skills on the repository page. It changes the display only.
-  - The `skills/<skill-name>/SKILL.md` layout is the common convention. Confirm it against https://github.com/vercel-labs/skills before the ADR states it.
+  - https://www.skills.sh/docs/customize: an optional root `skills.sh.json` groups skills on the repository page.
+  - https://github.com/vercel-labs/skills/blob/main/docs/creating-skills.md: the repository format (read at commit `d39719a`). `name` and `description` frontmatter are required; `metadata.internal: true` hides a skill. `skills/<name>/SKILL.md` and catalog layouts `skills/<category>/<name>/SKILL.md` are discovered, up to 3 levels. The `paths` field of `skills.sh.json` adds discovery directories, so this file also affects installation.
 - The site lives in `site/`, not in `docs/`, so that GitHub Pages does not publish the ADRs.
 - `/harness.init` and `/scaffold.docs.adr` ask questions and wait for confirmation. Run this task in an interactive session, not through `/devtask.workflow.full`.
 

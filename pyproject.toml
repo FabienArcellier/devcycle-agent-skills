@@ -10,6 +10,7 @@ dev = [
     "harness",
     "pre-commit>=4.0",
     "pytest>=8.0",
+    "ruff>=0.17.8",
 ]
 
 [tool.uv]
@@ -20,3 +21,28 @@ harness = { path = "skills/harness", editable = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # Pyflakes
+    "I",  # isort
+    "UP",  # pyupgrade
+    "B",  # flake8-bugbear
+    "SIM",  # flake8-simplify
+]
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 320
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+docstring-code-format = false

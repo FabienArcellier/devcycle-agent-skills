@@ -1,6 +1,6 @@
 ---
 title: Test guidelines
-description: Test levels, pytest writing conventions and test commands
+description: Test levels, fixtures, pytest writing conventions and test commands
 ---
 
 # Test guidelines
@@ -11,11 +11,24 @@ Check tests live in `tests/checks/` at the project root. A check test verifies a
 
 - `uv run pytest tests/checks`
 
+## Acceptance tests
+
+Acceptance tests live in `tests/acceptances/` at the project root. An acceptance test checks one feature from the business point of view through a public entry point: an API endpoint, a web page or a CLI command. The rules live in [tests/acceptances/README.md](../tests/acceptances/README.md); external components come from [tests/fixtures/README.md](../tests/fixtures/README.md). The application code runs for real; `requests-mock` or an architecture-level fixture simulates an external system, never `unittest.mock` or `monkeypatch`.
+
+- `uv run pytest tests/acceptances`
+
+## Fixtures
+
+Shared fixtures live in `tests/fixtures/`. The fixture rules and the available fixtures live in [tests/fixtures/README.md](../tests/fixtures/README.md).
+
+- Fixtures are shared by every test level; a unit test only uses fixtures that need no external component and no mock.
+
 ## Choosing a test level
 
 | Level | Entry | Checks | External components |
 |-------|-------|--------|---------------------|
 | [Check](../tests/checks/README.md) | repository or architecture invariant: source, manifest, config or docs | files read without importing the application | none |
+| [Acceptance](../tests/acceptances/README.md) | public entry point: API endpoint, web page or CLI command | one feature from the business point of view | real code, shared fixtures, `requests-mock` at the HTTP exchange |
 
 ## Writing conventions
 

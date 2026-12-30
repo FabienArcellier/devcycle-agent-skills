@@ -23,63 +23,63 @@ except ModuleNotFoundError:  # Python 3.10
     import tomli as tomllib
 
 EXACT_CONFIG_FILES = {
-    "pyproject.toml",
-    "setup.py",
-    "setup.cfg",
-    "requirements.txt",
-    "package.json",
-    "yarn.lock",
-    "pnpm-lock.yaml",
-    "Makefile",
-    "justfile",
-    "taskfile.yml",
-    "README.md",
-    "bitbucket-pipelines.yml",
-    ".gitlab-ci.yml",
-    ".pre-commit-config.yaml",
-    "ruff.toml",
-    "ruff.cfg",
-    "mypy.ini",
-    "pytest.ini",
-    "Dockerfile",
-    "docker-compose.yml",
-    ".tool-versions",
-    ".nvmrc",
-    ".python-version",
-    ".editorconfig",
-    ".prettierrc",
-    ".prettierrc.json",
-    ".pylintrc",
-    "pylintrc",
-    "tox.ini",
-    "alfred.json",
+    'pyproject.toml',
+    'setup.py',
+    'setup.cfg',
+    'requirements.txt',
+    'package.json',
+    'yarn.lock',
+    'pnpm-lock.yaml',
+    'Makefile',
+    'justfile',
+    'taskfile.yml',
+    'README.md',
+    'bitbucket-pipelines.yml',
+    '.gitlab-ci.yml',
+    '.pre-commit-config.yaml',
+    'ruff.toml',
+    'ruff.cfg',
+    'mypy.ini',
+    'pytest.ini',
+    'Dockerfile',
+    'docker-compose.yml',
+    '.tool-versions',
+    '.nvmrc',
+    '.python-version',
+    '.editorconfig',
+    '.prettierrc',
+    '.prettierrc.json',
+    '.pylintrc',
+    'pylintrc',
+    'tox.ini',
+    'alfred.json',
 }
 
 CONFIG_GLOBS = [
-    ".github/workflows/*.yml",
-    ".github/workflows/*.yaml",
-    "requirements*.txt",
-    "alfred/*.py",
-    ".eslintrc.*",
-    "eslint.config.*",
-    ".prettierrc.*",
+    '.github/workflows/*.yml',
+    '.github/workflows/*.yaml',
+    'requirements*.txt',
+    'alfred/*.py',
+    '.eslintrc.*',
+    'eslint.config.*',
+    '.prettierrc.*',
 ]
 
 ESLINT_MANUAL_KEYS = [
-    "max-len",
-    "max-lines",
-    "max-lines-per-function",
-    "complexity",
+    'max-len',
+    'max-lines',
+    'max-lines-per-function',
+    'complexity',
 ]
 
 
 def scalar(value: str):
     """Convert a simple string scalar to an int or bool when possible."""
-    text = value.strip().strip("\"'")
-    if re.fullmatch(r"-?\d+", text):
+    text = value.strip().strip('"\'')
+    if re.fullmatch(r'-?\d+', text):
         return int(text)
-    if text.lower() in ("true", "false"):
-        return text.lower() == "true"
+    if text.lower() in ('true', 'false'):
+        return text.lower() == 'true'
     return text
 
 
@@ -105,17 +105,17 @@ def add_limit(
         return
     limits.append(
         {
-            "limit": limit,
-            "key": key,
-            "value": value,
-            "source": source,
+            'limit': limit,
+            'key': key,
+            'value': value,
+            'source': source,
         }
     )
 
 
 def read_text(path: Path) -> str:
     """Read a config file; raise OSError or ValueError when unreadable."""
-    return path.read_text(encoding="utf-8")
+    return path.read_text(encoding='utf-8')
 
 
 def load_toml(path: Path) -> dict:
@@ -140,64 +140,64 @@ def scan_pyproject(path: Path, limits: list[dict]) -> None:
     data = load_toml(path)
     source = path.name
     mappings = [
-        ("line_length", ["tool", "ruff", "line-length"], "tool.ruff.line-length"),
-        ("line_length", ["tool", "black", "line-length"], "tool.black.line-length"),
-        ("indentation", ["tool", "ruff", "indent-width"], "tool.ruff.indent-width"),
+        ('line_length', ['tool', 'ruff', 'line-length'], 'tool.ruff.line-length'),
+        ('line_length', ['tool', 'black', 'line-length'], 'tool.black.line-length'),
+        ('indentation', ['tool', 'ruff', 'indent-width'], 'tool.ruff.indent-width'),
         (
-            "max_file_length",
-            ["tool", "pylint", "messages_control", "max-module-lines"],
-            "tool.pylint.messages_control.max-module-lines",
+            'max_file_length',
+            ['tool', 'pylint', 'messages_control', 'max-module-lines'],
+            'tool.pylint.messages_control.max-module-lines',
         ),
         (
-            "max_file_length",
-            ["tool", "pylint", "format", "max-module-lines"],
-            "tool.pylint.format.max-module-lines",
+            'max_file_length',
+            ['tool', 'pylint', 'format', 'max-module-lines'],
+            'tool.pylint.format.max-module-lines',
         ),
         (
-            "function_args",
-            ["tool", "pylint", "messages_control", "max-args"],
-            "tool.pylint.messages_control.max-args",
+            'function_args',
+            ['tool', 'pylint', 'messages_control', 'max-args'],
+            'tool.pylint.messages_control.max-args',
         ),
         (
-            "function_args",
-            ["tool", "pylint", "design", "max-args"],
-            "tool.pylint.design.max-args",
+            'function_args',
+            ['tool', 'pylint', 'design', 'max-args'],
+            'tool.pylint.design.max-args',
         ),
         (
-            "function_length",
-            ["tool", "pylint", "messages_control", "max-statements"],
-            "tool.pylint.messages_control.max-statements",
+            'function_length',
+            ['tool', 'pylint', 'messages_control', 'max-statements'],
+            'tool.pylint.messages_control.max-statements',
         ),
         (
-            "function_length",
-            ["tool", "pylint", "design", "max-statements"],
-            "tool.pylint.design.max-statements",
+            'function_length',
+            ['tool', 'pylint', 'design', 'max-statements'],
+            'tool.pylint.design.max-statements',
         ),
         (
-            "complexity",
-            ["tool", "ruff", "lint", "mccabe", "max-complexity"],
-            "tool.ruff.lint.mccabe.max-complexity",
+            'complexity',
+            ['tool', 'ruff', 'lint', 'mccabe', 'max-complexity'],
+            'tool.ruff.lint.mccabe.max-complexity',
         ),
     ]
     for limit, keys, display in mappings:
         add_limit(limits, limit, display, get_nested(data, keys), source)
 
     for keys, display in (
-        (["tool", "ruff", "lint", "select"], "tool.ruff.lint.select"),
-        (["tool", "ruff", "lint", "extend-select"], "tool.ruff.lint.extend-select"),
-        (["tool", "ruff", "select"], "tool.ruff.select"),
-        (["tool", "ruff", "extend-select"], "tool.ruff.extend-select"),
+        (['tool', 'ruff', 'lint', 'select'], 'tool.ruff.lint.select'),
+        (['tool', 'ruff', 'lint', 'extend-select'], 'tool.ruff.lint.extend-select'),
+        (['tool', 'ruff', 'select'], 'tool.ruff.select'),
+        (['tool', 'ruff', 'extend-select'], 'tool.ruff.extend-select'),
     ):
         value = get_nested(data, keys)
         if isinstance(value, str):
-            codes = [part.strip() for part in value.split(",")]
+            codes = [part.strip() for part in value.split(',')]
         elif isinstance(value, list):
             codes = [str(part).strip() for part in value]
         else:
             codes = []
-        for code in ("PLR0915", "PLR0913"):
+        for code in ('PLR0915', 'PLR0913'):
             if code in codes:
-                add_limit(limits, "function_length", display, code, source)
+                add_limit(limits, 'function_length', display, code, source)
 
 
 def scan_ruff(path: Path, limits: list[dict]) -> None:
@@ -206,55 +206,51 @@ def scan_ruff(path: Path, limits: list[dict]) -> None:
     try:
         data = load_toml(path)
     except ValueError:
-        if path.name != "ruff.cfg":
+        if path.name != 'ruff.cfg':
             raise
     else:
-        add_limit(limits, "line_length", "line-length", data.get("line-length"), source)
-        add_limit(
-            limits, "indentation", "indent-width", data.get("indent-width"), source
-        )
+        add_limit(limits, 'line_length', 'line-length', data.get('line-length'), source)
+        add_limit(limits, 'indentation', 'indent-width', data.get('indent-width'), source)
         return
     parser = load_ini(path)
     for section in parser.sections():
         for key, value in parser.items(section):
-            if key == "line-length":
-                add_limit(limits, "line_length", key, scalar(value), source)
-            if key == "indent-width":
-                add_limit(limits, "indentation", key, scalar(value), source)
+            if key == 'line-length':
+                add_limit(limits, 'line_length', key, scalar(value), source)
+            if key == 'indent-width':
+                add_limit(limits, 'indentation', key, scalar(value), source)
 
 
 def scan_editorconfig(path: Path, limits: list[dict]) -> None:
     """Read max_line_length and indent_size from .editorconfig."""
     source = path.name
-    section = ""
     for raw in read_text(path).splitlines():
         line = raw.strip()
-        if not line or line.startswith("#") or line.startswith(";"):
+        if not line or line.startswith('#') or line.startswith(';'):
             continue
-        if line.startswith("[") and line.endswith("]"):
-            section = line[1:-1]
+        if line.startswith('[') and line.endswith(']'):
             continue
-        if "=" not in line:
+        if '=' not in line:
             continue
-        key, value = line.split("=", 1)
+        key, value = line.split('=', 1)
         key = key.strip().lower()
-        if key == "max_line_length":
-            add_limit(limits, "line_length", key, scalar(value), source)
-        elif key == "indent_size":
-            add_limit(limits, "indentation", key, scalar(value), source)
+        if key == 'max_line_length':
+            add_limit(limits, 'line_length', key, scalar(value), source)
+        elif key == 'indent_size':
+            add_limit(limits, 'indentation', key, scalar(value), source)
 
 
 def scan_ini_limits(path: Path, limits: list[dict]) -> None:
     """Read flake8 limits from setup.cfg or tox.ini."""
     parser = load_ini(path)
-    if not parser.has_section("flake8"):
+    if not parser.has_section('flake8'):
         return
     source = path.name
-    for key, value in parser.items("flake8"):
-        if key == "max-line-length":
-            add_limit(limits, "line_length", key, scalar(value), source)
-        elif key == "max-complexity":
-            add_limit(limits, "complexity", key, scalar(value), source)
+    for key, value in parser.items('flake8'):
+        if key == 'max-line-length':
+            add_limit(limits, 'line_length', key, scalar(value), source)
+        elif key == 'max-complexity':
+            add_limit(limits, 'complexity', key, scalar(value), source)
 
 
 def scan_package_json(path: Path, limits: list[dict]) -> None:
@@ -262,8 +258,8 @@ def scan_package_json(path: Path, limits: list[dict]) -> None:
     data = load_json(path)
     if not isinstance(data, dict):
         return
-    value = get_nested(data, ["prettier", "printWidth"])
-    add_limit(limits, "line_length", "prettier.printWidth", value, path.name)
+    value = get_nested(data, ['prettier', 'printWidth'])
+    add_limit(limits, 'line_length', 'prettier.printWidth', value, path.name)
 
 
 def scan_prettierrc(path: Path, limits: list[dict]) -> None:
@@ -273,15 +269,15 @@ def scan_prettierrc(path: Path, limits: list[dict]) -> None:
         data = json.loads(text)
     except ValueError:
         # .prettierrc may be YAML; a .json file or an object literal may not.
-        if path.suffix == ".json" or text.lstrip().startswith("{"):
+        if path.suffix == '.json' or text.lstrip().startswith('{'):
             raise
         data = None
-    value = data.get("printWidth") if isinstance(data, dict) else None
+    value = data.get('printWidth') if isinstance(data, dict) else None
     if value is None:
-        match = re.search(r"^printWidth:\s*(\d+)\s*$", text, re.MULTILINE)
+        match = re.search(r'^printWidth:\s*(\d+)\s*$', text, re.MULTILINE)
         if match:
             value = int(match.group(1))
-    add_limit(limits, "line_length", "printWidth", value, path.name)
+    add_limit(limits, 'line_length', 'printWidth', value, path.name)
 
 
 def eslint_rule_value(spec):
@@ -289,11 +285,11 @@ def eslint_rule_value(spec):
 
     A severity alone ("error", 2, ["warn"]) sets no limit.
     """
-    if not isinstance(spec, list) or len(spec) < 2 or spec[0] in ("off", 0):
+    if not isinstance(spec, list) or len(spec) < 2 or spec[0] in ('off', 0):
         return None
     option = spec[1]
     if isinstance(option, dict):
-        for name in ("code", "max", "maximum", "maxLines", "maxStatements"):
+        for name in ('code', 'max', 'maximum', 'maxLines', 'maxStatements'):
             if name in option:
                 return option[name]
         return None
@@ -309,19 +305,19 @@ def scan_eslint_json(path: Path, limits: list[dict]) -> bool:
         return False
     if not isinstance(data, dict):
         return False
-    rules = data.get("rules")
+    rules = data.get('rules')
     if not isinstance(rules, dict):
         return True
     mapping = {
-        "max-len": "line_length",
-        "max-lines": "max_file_length",
-        "max-lines-per-function": "function_length",
-        "complexity": "complexity",
+        'max-len': 'line_length',
+        'max-lines': 'max_file_length',
+        'max-lines-per-function': 'function_length',
+        'complexity': 'complexity',
     }
     for rule, limit in mapping.items():
         if rule in rules:
             value = eslint_rule_value(rules[rule])
-            add_limit(limits, limit, f"rules.{rule}", value, path.name)
+            add_limit(limits, limit, f'rules.{rule}', value, path.name)
     return True
 
 
@@ -342,11 +338,9 @@ def discover_config_files(root: Path) -> list[str]:
 
 def is_js_eslint(name: str) -> bool:
     """Return True for an ESLint config whose rules need a runtime read."""
-    if name.startswith("eslint.config."):
+    if name.startswith('eslint.config.'):
         return True
-    if name.startswith(".eslintrc") and not name.endswith(".json"):
-        return True
-    return False
+    return name.startswith('.eslintrc') and not name.endswith('.json')
 
 
 def scan_directory(root: Path) -> dict:
@@ -360,57 +354,56 @@ def scan_directory(root: Path) -> dict:
         path = root / relative
         name = path.name
         try:
-            if name == "pyproject.toml":
+            if name == 'pyproject.toml':
                 scan_pyproject(path, limits)
-            elif name in ("ruff.toml", "ruff.cfg"):
+            elif name in ('ruff.toml', 'ruff.cfg'):
                 scan_ruff(path, limits)
-            elif name == ".editorconfig":
+            elif name == '.editorconfig':
                 scan_editorconfig(path, limits)
-            elif name in ("setup.cfg", "tox.ini"):
+            elif name in ('setup.cfg', 'tox.ini'):
                 scan_ini_limits(path, limits)
-            elif name == "package.json":
+            elif name == 'package.json':
                 scan_package_json(path, limits)
-            elif name in (".prettierrc", ".prettierrc.json"):
+            elif name in ('.prettierrc', '.prettierrc.json'):
                 scan_prettierrc(path, limits)
             elif is_js_eslint(name):
                 manual_reads.append(
                     {
-                        "file": relative,
-                        "reason": "JavaScript ESLint config cannot be parsed statically; read it to find the configured rules",
-                        "keys": ESLINT_MANUAL_KEYS,
+                        'file': relative,
+                        'reason': 'JavaScript ESLint config cannot be parsed statically; read it to find the configured rules',
+                        'keys': ESLINT_MANUAL_KEYS,
                     }
                 )
-            elif name.startswith(".eslintrc"):
-                if not scan_eslint_json(path, limits):
-                    manual_reads.append(
-                        {
-                            "file": relative,
-                            "reason": "ESLint config is not JSON; read it to find the configured rules",
-                            "keys": ESLINT_MANUAL_KEYS,
-                        }
-                    )
+            elif name.startswith('.eslintrc') and not scan_eslint_json(path, limits):
+                manual_reads.append(
+                    {
+                        'file': relative,
+                        'reason': 'ESLint config is not JSON; read it to find the configured rules',
+                        'keys': ESLINT_MANUAL_KEYS,
+                    }
+                )
         except (OSError, ValueError, configparser.Error) as exc:
-            unreadable.append({"file": relative, "reason": str(exc)})
+            unreadable.append({'file': relative, 'reason': str(exc)})
 
     return {
-        "directory": str(root),
-        "config_files": config_files,
-        "limits": limits,
-        "manual_reads": manual_reads,
-        "unreadable": unreadable,
+        'directory': str(root),
+        'config_files': config_files,
+        'limits': limits,
+        'manual_reads': manual_reads,
+        'unreadable': unreadable,
     }
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Report config files present and configured hard limits with their source"
+        description='Report config files present and configured hard limits with their source'
     )
-    parser.add_argument("dir", nargs="?", default=".", help="directory to scan (default: .)")
+    parser.add_argument('dir', nargs='?', default='.', help='directory to scan (default: .)')
     args = parser.parse_args(argv)
 
     root = Path(args.dir)
     if not root.exists() or not root.is_dir():
-        print(f"Error: not a directory: {root}", file=sys.stderr)
+        print(f'Error: not a directory: {root}', file=sys.stderr)
         return 1
 
     payload = scan_directory(root.resolve())
@@ -418,5 +411,5 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main())

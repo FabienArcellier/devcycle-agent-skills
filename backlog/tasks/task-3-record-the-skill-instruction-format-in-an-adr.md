@@ -29,7 +29,7 @@ EARS writes one sentence per instruction, in a fixed clause order: `WHILE <preco
 | Unwanted behaviour | `IF` / `THEN` | error or unwanted situation |
 | Complex | combination | several conditions |
 
-The rule applies to every skill under `skills/`. This task audits the existing skills and modifies each instruction that breaks the rule.
+The rule applies to every skill under `skills/`, the local skills of this repository. It also covers templates that hold instructions. This task audits the existing skills and modifies each instruction that breaks the rule.
 
 Public sources: <https://alistairmavin.com/ears/> and <https://en.wikipedia.org/wiki/Easy_Approach_to_Requirements_Syntax>.
 
@@ -52,7 +52,7 @@ Public sources: <https://alistairmavin.com/ears/> and <https://en.wikipedia.org/
 
 - [ ] Write the ADR of the capability "Skill instructions", following `harness/harness-docs-adr.md`
 
-Done when `docs/adr/0003-skill-instructions.md` holds the two-level preference with `[adr-0003-yy]` identifiers, the reason and discarded alternatives of each decision, the EARS patterns, the cases where EARS does not apply, the application to every skill under `skills/`, and the public sources.
+Done when `docs/adr/0003-skill-instructions.md` holds the two-level preference with `[adr-0003-yy]` identifiers, the reason and discarded alternatives of each decision, the EARS patterns, the cases where EARS does not apply, the application to every skill under `skills/` and to templates that hold instructions, and the public sources.
 
 - [ ] Add the harness guideline that relays the ADR
 
@@ -118,5 +118,4 @@ Done when `python3 scripts/adr_summary.py`, `python3 scripts/adr_check_links.py`
 
 ## Further consideration
 
-- Decide whether the rule also covers the templates that a skill copies into a target project (`skills/harness/references/*.template.md`).
 - A linter for EARS sentences could become a later enforcement relay.

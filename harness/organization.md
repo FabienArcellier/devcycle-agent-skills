@@ -13,4 +13,5 @@ order: 1
 | `docs/adr/` | Architecture Decision Records | repository only |
 | `harness/` | rules for agents working in this repository | repository only |
 | `scripts/` | maintenance commands, Python standard library only | repository only |
+| `tests/` | pytest tests of `scripts/` | repository only |
 | `backlog/` | devtask tasks and research reports | repository only |

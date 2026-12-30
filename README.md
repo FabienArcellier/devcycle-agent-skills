@@ -18,6 +18,19 @@ The skills install with the [`skills` CLI](https://www.skills.sh/):
 npx skills add FabienArcellier/devcycle-agent-skills
 ```
 
+## Development
+
+Requires [uv](https://docs.astral.sh/uv/).
+
+```bash
+cp .env.example .env            # then fill INFOS_ERASE
+uv sync                         # install the environment in .venv
+uv run pre-commit install       # install the git hooks
+uv run pytest
+```
+
+Before each commit, a hook checks that the values of `INFOS_ERASE` are absent from the git history. See [.env.example](.env.example).
+
 ## Documentation
 
 Architecture decisions are recorded in [docs/adr/README.md](docs/adr/README.md).

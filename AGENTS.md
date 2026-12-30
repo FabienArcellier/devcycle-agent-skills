@@ -8,7 +8,7 @@ Agent skills that manage the development cycle, installed with the `skills` CLI 
 
 - [harness/organization.md](harness/organization.md) - Repository layout, what each directory holds and what gets published
 - [harness/guidelines.md](harness/guidelines.md) - Writing rules for language, secrets, site and README
-- [harness/technology.md](harness/technology.md) - Tooling and commands to preview the site and the published skills
+- [harness/technology.md](harness/technology.md) - Tooling and commands to install the environment, run tests and git hooks, preview the site and the published skills
 - [harness/harness-docs-adr.md](harness/harness-docs-adr.md) - Find, write, review, change and deprecate the Architecture Decision Records of docs/adr
 - [harness/skillsh-pack.md](harness/skillsh-pack.md) - Skill packaging rules to apply before adding or changing a file under skills/
 

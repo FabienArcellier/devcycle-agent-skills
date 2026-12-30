@@ -31,8 +31,8 @@ If arguments are missing, the agent asks the user for them.
 
 3. **Convert the frontmatter to harness format**
    - Replace the `harness_library` frontmatter with the schema in [agents.template.md](agents.template.md#frontmatter-schema).
-   - Infer the `description` from the first non-empty paragraph: one line, topic word first.
-   - Leave `order` empty unless the user or the project conventions specify a value.
+   - Infer the `description` from the first non-empty paragraph: one line of at most 100 characters, topic word first.
+   - Omit `order` unless the user or the project conventions specify a value.
 
 4. **Determine the best insertion point**
    - Convert the title to kebab-case for the filename.
@@ -85,7 +85,7 @@ If arguments are missing, the agent asks the user for them.
 
 **Agent:**
 1. Reads `testing.md` and extracts the title `Testing`.
-2. Converts the frontmatter to `title: Testing`, `description: Testing conventions...`, `order:`.
+2. Converts the frontmatter to `title: Testing`, `description: Testing conventions...`.
 3. Checks `new-project/harness/testing.md` — does not exist.
 4. Writes `new-project/harness/testing.md`.
 5. Reports the new file path.

@@ -64,7 +64,9 @@ def determine_target_path(target_dir: Path, title: str, body: str) -> Path:
     existing file. If a file with the same name exists, a numeric suffix is
     added.
     """
-    base_name = kebab_case(title) if title else "imported"
+    base_name = kebab_case(title) if title else ""
+    if not base_name:
+        base_name = "imported"
     candidate = target_dir / f"{base_name}.md"
     counter = 1
     while candidate.exists():
@@ -86,33 +88,31 @@ def infer_description(body: str) -> str:
             desc = re.sub(r"`+", "", desc)
             desc = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", desc)
             desc = re.sub(r"!?\[([^\]]+)\]\[[^\]]*\]", r"\1", desc)
-            if len(desc) > 120:
-                desc = desc[:117] + "..."
+            if len(desc) > 100:
+                desc = desc[:97] + "..."
             return desc
     return "Imported harness library document"
 
 
-def build_harness_content(frontmatter: dict[str, str], body: str) -> str:
+def build_harness_content(
+    frontmatter: dict[str, str], body: str, fallback_title: str
+) -> str:
     """
-    Rebuild the document with a harness frontmatter (`title`, `description`,
-    `order`) while preserving the markdown content.
+    Rebuild the document with a harness frontmatter (`title`, `description`)
+    while preserving the markdown content.
     """
     title = extract_title(body)
     if title is None:
-        title = "Imported"
+        title = fallback_title
 
     # Remove the original frontmatter if it remains in the body
     _, body = parse_frontmatter(body)
 
     description = infer_description(body)
 
-    # Determine order if possible (max of existing values + 1)
-    order = ""
-
     new_fm = f"""---
 title: {title}
 description: {description}
-order: {order}
 ---
 
 """
@@ -150,7 +150,7 @@ def main() -> int:
         title = args.source.stem
 
     target_path = determine_target_path(args.target_dir, title, body)
-    new_content = build_harness_content(frontmatter, body)
+    new_content = build_harness_content(frontmatter, body, args.source.stem)
 
     if args.dry_run:
         print(f"DRY-RUN: would write to {target_path}")

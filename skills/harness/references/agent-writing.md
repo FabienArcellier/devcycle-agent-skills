@@ -89,7 +89,7 @@ tokens.
 
 ## Harness mechanics
 
-- Frontmatter is required: `title`, `description`, `order`.
+- Frontmatter requires `title` and `description`; `order` is optional.
 - The `description` is copied verbatim into the sommaire: self-contained, one
   line, no trailing period.
 - One topic per file; lowercase hyphenated filename.

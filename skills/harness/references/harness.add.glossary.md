@@ -321,7 +321,7 @@ data → fingerprint → budget.
   A common misreading is to treat it as a timestamp — it is a content hash, so a
   metadata-only edit on the remote still changes it while a no-op edit does not.
 
-  Sources: `devticket/scripts/devticket_store.py:357`
+  Sources: `src/issue_store.py:357`
 
 * **retry budget** - number of attempts left before a sync gives up
   (variable: `remaining`; formula: `max_retries - attempts`)
@@ -330,7 +330,7 @@ data → fingerprint → budget.
   for manual review instead of retried. The same value is surfaced to the user as
   `attempts_left`.
 
-  Sources: `linear/scripts/linear_sync.py:142`
+  Sources: `src/sync.py:142`
 ```
 
 5. Regenerates the `AGENTS.md` sommaire and runs `harness-verify-agents`.

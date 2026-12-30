@@ -14,7 +14,7 @@ order: <integer>                 # Optional. Sort order in the sommaire. Default
 ---
 ```
 
-The `description` is a pointer copied verbatim into the sommaire: front-load the topic word, one line of ~120 characters, no trailing period.
+The `description` is a pointer copied verbatim into the sommaire: front-load the topic word, one line of at most 100 characters, no trailing period.
 
 ## AGENTS.md (sommaire)
 
@@ -44,8 +44,10 @@ One-sentence description of what this project contains and why it exists.
 - **Boot the app** for autonomous work: [the actual command(s) to boot/run the app] (see [harness/technology.md](harness/technology.md) → "Agent workflow").
 - **Browser testing:** the `chrome-devtools` MCP (configured in the project's MCP config) can open and drive the running app in a browser — only if the MCP is actually configured.
 - **CI / Ruff:** [the actual CI command(s)] run lint + format + tests + security. Ruff is scoped to [the actual scope].
-- **Skills:** the agent skills available in this project are documented in the root [../harness/guidelines.md](../harness/guidelines.md) → "Skills".
+- **Skills:** the agent skills available in this project are documented in [harness/guidelines.md](harness/guidelines.md) → "Skills".
 ```
+
+For a nested manifest, adjust the relative links to its own `harness/` directory.
 
 The `## Agent capabilities` section is a **generic template** used when setting up new harnesses. It tells an agent how to work autonomously: boot the app, run the CI, run unit tests, and test the application. Fill each bullet with the **actual** commands of the target repo (analyze the repo and document the commands identified). Omit any bullet that does not apply (e.g. browser testing when no `chrome-devtools` MCP is configured or there is no browser-testable app).
 

@@ -198,7 +198,7 @@ Use the local field labels (`Périmètre` / `Preuve` in French). Keep exactly
 three fields: objective, scope, proof. The layer and the dependency are carried
 by the order and by the per-layer sections, so do not repeat them in every
 block. The two sub-bullets are deliberate: plain indented lines are not attached
-to the list item by the Jira converter and are lost on a pull, while sub-bullets
+to the list item by the Jira converter of the `devticket` skill, if installed, and are lost on a pull, while sub-bullets
 round-trip exactly.
 
 ### 5. Present and confirm

@@ -155,7 +155,7 @@ shape for this repository:
 - **Scope** — the files, modules or contracts the step may touch.
 - **Proof** — the command to run and the observable result that ends the step.
 
-The two sub-bullets are deliberate: the Jira converter does not attach plain
+The two sub-bullets are deliberate: the Jira converter of the `devticket` skill, if installed, does not attach plain
 indented lines to the list item and a pull returns them as detached paragraphs,
 while sub-bullets round-trip exactly. Use the local language for the field
 labels.

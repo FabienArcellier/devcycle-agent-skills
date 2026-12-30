@@ -4,88 +4,61 @@ Import a `harness_library` exported file into a target project's `harness/` dire
 
 ## Prerequisites
 
-- Read [agent-writing.md](agent-writing.md) before importing or editing harness documents.
+- WHEN the agent imports or edits harness documents, the agent SHALL read [agent-writing.md](agent-writing.md).
 
 ## When to use this command
 
-Use this command when the user wants to reuse a previously exported harness library document in another project. The source file is expected to contain a frontmatter with `harness_library: x` (for example produced by the optional `/pkm.harness.export` command, if the `pkm` skill is installed).
+WHEN the user wants to reuse a previously exported harness library document in another project, the agent SHALL use this command. The source file is expected to contain a frontmatter with `harness_library: x` (for example produced by the optional `/pkm.harness.export` command, if the `pkm` skill is installed).
 
 ## Arguments
 
 - `<source>` — absolute path to the exported `harness_library` markdown file.
 - `<target-dir>` — absolute path to the target project's `harness/` directory.
 
-If arguments are missing, the agent asks the user for them.
+WHEN an argument is missing, the agent SHALL ask the user for it.
 
 ## Workflow
 
-1. **Read the exported file**
-   - Verify the file exists and is readable.
-   - Parse the YAML frontmatter. It should contain `harness_library: x`.
-   - If the property is missing, warn the user but continue if the file looks like a valid markdown document.
+1. **Import the file**
 
-2. **Extract the title and content**
-   - Use the H1 heading (`# Title`) as the document title.
-   - If no H1 is found, fall back to the source filename stem.
-   - Keep the markdown body intact.
-
-3. **Convert the frontmatter to harness format**
-   - Replace the `harness_library` frontmatter with the schema in [agents.template.md](agents.template.md#frontmatter-schema).
-   - Infer the `description` from the first non-empty paragraph: one line of at most 100 characters, topic word first.
-   - Omit `order` unless the user or the project conventions specify a value.
-
-4. **Determine the best insertion point**
-   - Convert the title to kebab-case for the filename.
-   - Check if a file with the same name already exists in `<target-dir>`.
-   - If it exists, append a numeric suffix (`-1`, `-2`, ...) to avoid overwriting.
-   - The insertion point is the resulting filename inside `harness/`.
-
-5. **Write the file**
-   - Create the target directory if it does not exist.
-   - Write the converted document to the chosen filename.
-   - Do not overwrite any existing file without explicit user confirmation.
-   - Example using the helper script:
-     ```bash
-     harness-import \
-       --source /path/to/exported.md \
-       --target-dir /path/to/project/harness
-     ```
-
-6. **Confirm the result**
-   - Report the final path written.
-   - Briefly summarize what was imported.
-
-7. **Regenerate and verify the sommaire**
-
-   The imported file is invisible until the sommaire is regenerated:
+   WHEN the user supplies both arguments, the agent SHALL run:
 
    ```bash
-   harness-verify-agents <target-project-root> --fix
-   harness-verify-agents <target-project-root> --quiet
+   harness-import \
+     --source <source> \
+     --target-dir <target-dir>
    ```
 
-   Done only when the check exits 0.
+   The command reads and verifies the `.md` source, parses the YAML frontmatter, warns when `harness_library` is missing while continuing for valid Markdown, uses the H1 heading as title or falls back to the source file stem, keeps the markdown body intact, replaces the frontmatter with the schema in [agents.template.md](agents.template.md#frontmatter-schema), infers a one-line `description` of at most 100 characters, omits `order`, converts the title to kebab-case, appends a numeric suffix (`-1`, `-2`, ...) on a name conflict, creates a missing target directory and writes the file without overwriting.
+
+   IF the command exits non-zero, THEN the agent SHALL report its stderr message and stop.
+
+2. **Confirm the result**
+
+   WHEN the command exits 0, the agent SHALL report the final path printed on stdout and briefly summarize what was imported.
+
+3. **Regenerate and verify the sommaire**
+
+   WHEN the import is written, the agent SHALL run `harness-verify-agents <target-project-root> --fix`; the step is done only when the command exits 0.
 
 ## Can Modify
 
-- The target project's `harness/` directory.
-- The imported file is created or, if a conflict is resolved, a suffixed version is created.
+- The agent SHALL modify only the target project's `harness/` directory.
+- The agent SHALL create the imported file or, if a conflict was resolved, the suffixed version.
 
 ## Must NOT
 
-- Never overwrite an existing `harness/*.md` file without explicit user confirmation.
-- Never modify the source exported file.
-- Never import a file that is not a markdown document.
-- Never place the imported file outside the target `harness/` directory.
-- If no suitable insertion point can be determined (e.g., ambiguous title, conflicting namespace), ask the user for clarification before writing.
+- The agent SHALL NOT overwrite an existing `harness/*.md` file without explicit user confirmation.
+- The agent SHALL NOT modify the source exported file.
+- The agent SHALL NOT import a file that is not a Markdown document.
+- The agent SHALL NOT place the imported file outside the target `harness/` directory.
+- IF no suitable insertion point can be determined (e.g., ambiguous title, conflicting namespace), THEN the agent SHALL ask the user for clarification before writing.
 
 ## Example
 
 **User:** `/harness.import /path/to/harness_export/testing.md /path/to/new-project/harness`
 
 **Agent:**
-1. Reads `testing.md` and extracts the title `Testing`.
-2. Converts the frontmatter to `title: Testing`, `description: Testing conventions...`.
-3. Checks `new-project/harness/testing.md` — does not exist.
-4. Writes `new-project/harness/testing.md`.
-5. Reports the new file path.
+1. Runs `harness-import --source /path/to/harness_export/testing.md --target-dir /path/to/new-project/harness`.
+2. The command writes `new-project/harness/testing.md` and prints its path.
+3. The agent reports the new file path and regenerates the sommaire.

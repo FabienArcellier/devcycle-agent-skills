@@ -7,8 +7,8 @@ The script reads the exported file, converts its Obsidian frontmatter to the
 harness frontmatter format (`title`, `description`, `order`), determines the best
 filename, and writes the file without overwriting existing harness documents.
 
-The agent is responsible for deciding the best insertion point and target
-harness directory; this script performs the mechanical write operation safely.
+The script creates the target directory when missing, refuses a source that is
+not a Markdown file, and never overwrites an existing harness document.
 
 Usage:
     python harness_import.py --source /path/to/exported.md --target-dir /path/to/harness/
@@ -42,9 +42,9 @@ def parse_frontmatter(content: str) -> tuple[dict[str, str], str]:
 
 def extract_title(body: str) -> str | None:
     """
-    Extract the first heading of the markdown body (level 1 to 6).
+    Extract the first level-1 heading of the markdown body.
     """
-    match = re.search(r"^#{1,6}\s+(.+)$", body, re.MULTILINE)
+    match = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
     if match:
         return match.group(1).strip()
     return None
@@ -132,8 +132,18 @@ def main() -> int:
         print(f"Error: source file not found: {args.source}", file=sys.stderr)
         return 1
 
-    if not args.target_dir.is_dir():
-        print(f"Error: target directory not found: {args.target_dir}", file=sys.stderr)
+    if args.source.suffix.lower() != ".md":
+        print(
+            f"Error: source file must be a Markdown (.md) file: {args.source}",
+            file=sys.stderr,
+        )
+        return 1
+
+    if args.target_dir.exists() and not args.target_dir.is_dir():
+        print(
+            f"Error: target path is not a directory: {args.target_dir}",
+            file=sys.stderr,
+        )
         return 1
 
     content = args.source.read_text(encoding="utf-8")
@@ -156,6 +166,7 @@ def main() -> int:
         print(f"DRY-RUN: would write to {target_path}")
         return 0
 
+    args.target_dir.mkdir(parents=True, exist_ok=True)
     target_path.write_text(new_content, encoding="utf-8")
     print(target_path)
     return 0

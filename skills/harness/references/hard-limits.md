@@ -1,8 +1,16 @@
 # Detecting Hard Limits from Config Files
 
-When building or updating an `AGENTS.md`, scan the repository for already-configured hard limits. Compare them with whatever limits the user (or an existing `AGENTS.md`) claims. Report conflicts explicitly.
+WHEN the agent builds or updates an `AGENTS.md`, the agent SHALL scan the repository for already-configured hard limits, compare them with the limits the user or an existing `AGENTS.md` claims, and report conflicts explicitly.
 
 ## Files and keys to scan
+
+WHEN the agent scans for hard limits, the agent SHALL run:
+
+```bash
+harness-scan <project-root>
+```
+
+The command reports the config files present, every statically readable limit with its source, and each JavaScript ESLint config as a file the agent SHALL read.
 
 | Limit | Files / Keys |
 |-------|--------------|
@@ -12,17 +20,19 @@ When building or updating an `AGENTS.md`, scan the repository for already-config
 | Cyclomatic complexity | `pyproject.toml` `[tool.ruff.lint.mccabe].max-complexity`; `setup.cfg` / `tox.ini` `flake8` `max-complexity`; ESLint `complexity` |
 | Indentation | `.editorconfig` `indent_size`; `pyproject.toml` `[tool.ruff].indent-width` |
 
+WHEN `harness-scan` lists an entry in `manual_reads`, the agent SHALL read that file and extract only the listed keys that are explicitly set.
+
 ## What to do with detected limits
 
-1. Extract only values that are explicitly set in config files. Do not guess defaults.
-2. If the user (or existing `AGENTS.md`) also gave a limit, compare the two.
-3. If they conflict, tell the user exactly where the conflict is and ask which value wins.
-4. If the limit is only in the config file and the user has not stated one, propose adopting the config value in `AGENTS.md`.
-5. If the limit is only stated by the user and not enforced by a tool, note that it is a manual rule.
+1. The agent SHALL extract only values that are explicitly set in config files and SHALL NOT guess defaults.
+2. WHEN the user or an existing `AGENTS.md` also gave a limit, the agent SHALL compare the two.
+3. IF the two values conflict, THEN the agent SHALL tell the user exactly where the conflict is and ask which value wins.
+4. IF the limit exists only in the config file and the user has not stated one, THEN the agent SHALL propose adopting the config value in `AGENTS.md`.
+5. IF the limit is stated only by the user and not enforced by a tool, THEN the agent SHALL note that it is a manual rule.
 
 ## Inconsistency report format
 
-When you find conflicts, present them like this before drafting the AGENTS.md:
+WHEN the agent finds conflicts, the agent SHALL present them like this before drafting the AGENTS.md:
 
 ```
 I found these configured limits:
@@ -34,10 +44,10 @@ Inconsistencies with your request:
   Which value should AGENTS.md use?
 ```
 
-Only proceed with the draft after the user resolves the conflict or explicitly asks you to pick one.
+The agent SHALL proceed with the draft only after the user resolves the conflict or explicitly asks the agent to pick one.
 
 ## Example
 
 User says: "Functions should be ≤ 100 lines."
-You detect: Pylint in `pyproject.toml` sets `max-statements = 50`, which is stricter.
-Action: Report the difference and propose using the stricter value or revising the tool config.
+The agent runs `harness-scan`. Pylint in `pyproject.toml` sets `max-statements = 50`, which is stricter.
+Action: difference reported, with a proposal to use the stricter value or revise the tool config.

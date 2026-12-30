@@ -1,8 +1,8 @@
 # /harness.add
 
-Add a single harness document to an existing harness by analyzing the codebase from the user's description. The agent explores the code, extracts patterns, proposes rules, and structures the knowledge into a new `harness/*.md` file.
+Adds a single harness document to an existing harness by analyzing the codebase from the user's description. The agent explores the code, extracts patterns, proposes rules, and structures the knowledge into a new `harness/*.md` file.
 
-Use this when the manifest already exists and the user wants to document a specific topic — not regenerate the whole manifest.
+WHEN the manifest already exists and the user wants to document a specific topic, the agent SHALL use this command and SHALL NOT regenerate the whole manifest.
 
 ## Arguments
 
@@ -19,58 +19,64 @@ Use this when the manifest already exists and the user wants to document a speci
 
 ## Output
 
-- `harness/<topic>.md` — the new harness document. Must start with a frontmatter.
+- `harness/<topic>.md` — the new harness document. It SHALL start with a frontmatter.
 - Updated `AGENTS.md` sommaire — regenerated automatically to include the new file.
 
 ## Prerequisites
 
-- Read [agent-writing.md](agent-writing.md) before creating the document or touching an existing `harness/*.md` file.
-- An `AGENTS.md` must exist at the project root (or sub-folder). If it does not exist, tell the user to run `/harness.init` first.
-- A `harness/` directory should exist. If it does not, create it.
+- WHEN the agent creates the document or touches an existing `harness/*.md` file, the agent SHALL read [agent-writing.md](agent-writing.md).
+- IF no `AGENTS.md` exists at the project root (or sub-folder), THEN the agent SHALL tell the user to run `/harness.init` first.
+- IF no `harness/` directory exists, THEN the agent SHALL create it.
 
 ## Frontmatter schema
 
-Every output file starts with the frontmatter defined in [agents.template.md](agents.template.md#frontmatter-schema). The AGENTS.md sommaire is generated from these frontmatters.
+Every output file SHALL start with the frontmatter defined in [agents.template.md](agents.template.md#frontmatter-schema). The AGENTS.md sommaire is generated from these frontmatters.
 
 ## Workflow
 
 ### 1. Parse the user's description
 
-Understand what the user wants to document. Identify:
+The agent SHALL identify:
 
 - **Topic** — what is the subject? (error handling, testing, API conventions, deployment, etc.)
 - **Scope** — is it project-wide or specific to a namespace/directory?
 - **Intent** — is the user documenting existing conventions, or proposing new rules?
 
-If the description is too vague to determine a topic, ask one clarifying question; use the codebase exploration to fill the gaps.
+IF the description is too vague to determine a topic, THEN the agent SHALL ask one clarifying question and use the codebase exploration to fill the gaps.
 
 ### 2. Read existing harness documents
 
-Read all existing `harness/*.md` files (if any) to:
+The agent SHALL run:
 
-- Avoid duplicating content that is already documented
-- Determine whether this should be a new file or an update to an existing one
-- Find the right `order` value — look at what order values are already used and pick the next available, or leave it unset to fall back to alphabetical sorting
-- Match the tone and structure of existing documents
+```bash
+harness-targets <project-root>
+```
 
-If the topic overlaps significantly with an existing file, propose updating that file instead of creating a new one. Only create a new file if the topic is distinct enough to warrant its own document.
+The command reports the existing `AGENTS.md`, its `harness/` directory and the next free `order` value. The agent SHALL read all existing `harness/*.md` files (if any) to:
+
+- avoid duplicating content that is already documented;
+- determine whether this should be a new file or an update to an existing one;
+- use the next free `order` value reported by the command, or leave `order` unset to fall back to alphabetical sorting;
+- match the tone and structure of existing documents.
+
+IF the topic overlaps significantly with an existing file, THEN the agent SHALL propose updating that file instead of creating a new one. The agent SHALL create a new file only when the topic is distinct enough to warrant its own document.
 
 ### 3. Explore the codebase
 
-Based on the user's description, search for relevant patterns. The exploration strategy depends on the topic:
+Based on the user's description, the agent SHALL search for relevant patterns. The exploration strategy depends on the topic:
 
 **Topic-driven exploration:**
 
-- Use `grep` to find keywords related to the topic (e.g. `raise`, `try/except`, `logger` for error handling)
-- Use `glob` to find files that match the topic (e.g. `test_*.py`, `*_test.py` for testing)
-- Read 5–15 representative files to identify consistent patterns
-- Look at config files for tool-enforced rules related to the topic
+- The agent SHALL use `grep` to find keywords related to the topic (e.g. `raise`, `try/except`, `logger` for error handling).
+- The agent SHALL use `glob` to find files that match the topic (e.g. `test_*.py`, `*_test.py` for testing).
+- The agent SHALL read 5–15 representative files to identify consistent patterns.
+- The agent SHALL look at config files for tool-enforced rules related to the topic.
 
 **Namespace-driven exploration:**
 
-- Use `glob` to list files in the specified directory
-- Read entry points, main modules, and frequently-imported files
-- Identify naming conventions, architecture patterns, code patterns
+- The agent SHALL use `glob` to list files in the specified directory.
+- The agent SHALL read entry points, main modules, and frequently-imported files.
+- The agent SHALL identify naming conventions, architecture patterns, code patterns.
 
 **What to look for:**
 
@@ -82,34 +88,34 @@ Based on the user's description, search for relevant patterns. The exploration s
 - API conventions (if applicable)
 - Security patterns (if applicable)
 
-Only extract patterns that are **consistent across multiple files**. Inconsistencies reveal either contextual rules or the absence of a guideline — note them but do not invent rules.
+The agent SHALL extract only patterns that are **consistent across multiple files**. WHEN inconsistencies appear, the agent SHALL note them and SHALL NOT invent rules.
 
 ### 4. Structure the knowledge
 
-Organize the findings into a well-structured document:
+The agent SHALL organize the findings into a well-structured document:
 
-1. **Group related patterns into sections** with clear headings
-2. **Distinguish hard limits from soft guidelines:**
+1. The agent SHALL group related patterns into sections with clear headings.
+2. The agent SHALL distinguish hard limits from soft guidelines:
    - Hard limits — non-negotiable rules that would break the codebase if violated (architecture invariants, security-critical rules, tool-enforced constraints)
    - Soft guidelines — should be followed but have exceptions (naming conventions, style preferences)
-3. **Wrap hard limits in `<HARD LIMIT>` blocks** for visibility
-4. **Include brief code examples** only when a pattern is non-obvious
-5. **Remove sections with no findings** — keep the document lean
+3. The agent SHALL wrap hard limits in `<HARD LIMIT>` blocks for visibility.
+4. The agent SHALL include brief code examples only when a pattern is non-obvious.
+5. The agent SHALL remove sections with no findings to keep the document lean.
 
 ### 5. Determine the filename
 
-Choose a filename based on the topic:
+The agent SHALL choose a filename based on the topic:
 
-- Use kebab-case: `error-handling.md`, `api-conventions.md`, `testing.md`
-- If the topic is namespace-specific: `repo.harness.<namespace>.md`
-- If the topic is a process: `deployment.md`, `migration.md`
-- If the topic overlaps with an existing file, update that file instead
+- kebab-case: `error-handling.md`, `api-conventions.md`, `testing.md`
+- namespace-specific topic: `repo.harness.<namespace>.md`
+- process topic: `deployment.md`, `migration.md`
+- WHEN the topic overlaps with an existing file, the agent SHALL update that file instead.
 
-Check that the filename does not conflict with an existing `harness/*.md` file.
+The agent SHALL check that the filename does not conflict with an existing `harness/*.md` file.
 
 ### 6. Draft the document
 
-Write the file with a frontmatter, followed by the H1 heading (using the `title`) and the structured content:
+The agent SHALL write the file with a frontmatter, followed by the H1 heading (using the `title`) and the structured content:
 
 ```markdown
 ---
@@ -137,38 +143,23 @@ order: <integer, optional>
 
 Rules for writing:
 
-- Start with a frontmatter — `title` and `description` are required
-- Each section describes patterns found, then optionally wraps non-negotiable rules in `<HARD LIMIT>` blocks
-- Not every section needs a `<HARD LIMIT>` block — only include one when a rule is truly inviolable
-- Keep descriptions concise; let the rules speak for themselves
-- Include brief code examples only when a pattern is non-obvious
-- Remove sections that have no findings
+- The document SHALL start with a frontmatter — `title` and `description` are required.
+- Each section SHALL describe patterns found, then optionally wrap non-negotiable rules in `<HARD LIMIT>` blocks.
+- A section SHALL include a `<HARD LIMIT>` block only when a rule is truly inviolable.
+- The agent SHALL keep descriptions concise and include brief code examples only when a pattern is non-obvious.
+- The agent SHALL remove sections that have no findings.
 
 ### 7. Present and confirm
 
-Show the draft document to the user and ask:
+The agent SHALL show the draft document to the user and ask:
 
 > "Here is the proposed `harness/<filename>.md`. Does this look right? Anything to add, remove or change?"
 
-Wait for confirmation before writing.
+The agent SHALL wait for confirmation before writing.
 
 ### 8. Write the file and regenerate the sommaire
 
-Write the file, then regenerate the sommaire:
-
-```bash
-harness-verify-agents <project-root> --fix
-```
-
-The command reads every frontmatter and writes the entries; never hand-write sommaire entries. Report the file path created.
-
-### 9. Verify
-
-```bash
-harness-verify-agents <project-root> --quiet
-```
-
-Done only when it exits 0. Report the result to the user.
+WHEN the user confirms, the agent SHALL write the file and run `harness-verify-agents <project-root> --fix`. The command reads every frontmatter, writes the entries and verifies them; the agent SHALL NOT hand-write sommaire entries, and the step is done only when the command exits 0. The agent SHALL report the file path created and the result to the user.
 
 ## Example
 
@@ -177,11 +168,12 @@ Done only when it exits 0. Report the result to the user.
 **Agent:**
 
 1. Reads existing `harness/*.md` files — finds `technology.md`, `organization.md`, `guidelines.md`. No error-handling document exists yet.
-2. Searches the codebase for error handling patterns:
+2. Runs `harness-targets` and reads the next free `order` value.
+3. Searches the codebase for error handling patterns:
    - `grep` for `try/except`, `raise`, `HTTPException` in `src/api/`
    - Reads 8 representative API handler files
    - Finds consistent patterns: custom exception classes, error response format, logging on errors
-3. Drafts `harness/error-handling.md`:
+4. Drafts `harness/error-handling.md`:
 
 ```markdown
 ---
@@ -220,5 +212,5 @@ All caught exceptions are logged at `WARNING` level with the request ID.
 Unhandled exceptions are logged at `ERROR` level.
 ```
 
-4. Regenerates the AGENTS.md sommaire to include the new file.
 5. Presents the draft to the user for confirmation.
+6. Writes the file and runs `harness-verify-agents <project-root> --fix` to regenerate and verify the AGENTS.md sommaire.

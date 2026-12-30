@@ -1,8 +1,8 @@
 # AGENTS.md Template
 
-AGENTS.md is a lean sommaire. All detailed content goes in `harness/` files. Only create files that have useful content — remove empty ones.
+AGENTS.md is a lean sommaire. All detailed content goes in `harness/` files. The agent SHALL create only files that have useful content and SHALL remove empty ones.
 
-Every `harness/*.md` file **must** start with a YAML frontmatter (see [Frontmatter schema](#frontmatter-schema) below). The AGENTS.md sommaire is **generated** from these frontmatters — do not hand-write sommaire entries.
+Every `harness/*.md` file SHALL start with a YAML frontmatter (see [Frontmatter schema](#frontmatter-schema) below). The AGENTS.md sommaire is **generated** from these frontmatters — the agent SHALL NOT hand-write sommaire entries.
 
 ## Frontmatter schema
 
@@ -14,11 +14,11 @@ order: <integer>                 # Optional. Sort order in the sommaire. Default
 ---
 ```
 
-The `description` is a pointer copied verbatim into the sommaire: front-load the topic word, one line of at most 100 characters, no trailing period.
+The `description` is a pointer copied verbatim into the sommaire: the agent SHALL front-load the topic word, keep one line of at most 100 characters and omit the trailing period.
 
 ## AGENTS.md (sommaire)
 
-The sommaire is generated from the frontmatters. Regenerate it with `harness-verify-agents <project-root> --fix`; never hand-edit the list. Each entry is one line, sorted by `order` then alphabetically by filename:
+The sommaire is generated from the frontmatters. The agent SHALL regenerate it with `harness-verify-agents <project-root> --fix` and SHALL NEVER hand-edit the list. Each entry is one line, sorted by `order` then alphabetically by filename:
 
 ```
 - [harness/<filename>](harness/<filename>) - <frontmatter.description>
@@ -47,13 +47,13 @@ One-sentence description of what this project contains and why it exists.
 - **Skills:** the agent skills available in this project are documented in [harness/guidelines.md](harness/guidelines.md) → "Skills".
 ```
 
-For a nested manifest, adjust the relative links to its own `harness/` directory.
+WHEN the manifest is nested, the agent SHALL adjust the relative links to its own `harness/` directory.
 
-The `## Agent capabilities` section is a **generic template** used when setting up new harnesses. It tells an agent how to work autonomously: boot the app, run the CI, run unit tests, and test the application. Fill each bullet with the **actual** commands of the target repo (analyze the repo and document the commands identified). Omit any bullet that does not apply (e.g. browser testing when no `chrome-devtools` MCP is configured or there is no browser-testable app).
+The `## Agent capabilities` section is a **generic template** used when setting up new harnesses. It tells an agent how to work autonomously: boot the app, run the CI, run unit tests, and test the application. The agent SHALL fill each bullet with the **actual** commands of the target repo (analyze the repo and document the commands identified) and SHALL omit any bullet that does not apply (e.g. browser testing when no `chrome-devtools` MCP is configured or there is no browser-testable app).
 
 ## harness/ file contents
 
-Each file starts with frontmatter, then the H1 heading (using the `title`), then the content.
+Each file SHALL start with frontmatter, then the H1 heading (using the `title`), then the content.
 
 ### harness/technology.md
 
@@ -140,7 +140,7 @@ order: 3
 
 ## Skills
 
-The agent skills available in this project and where they are documented. Load a skill with the skill tool when a task matches its description.
+The agent skills available in this project and where they are documented. WHEN a task matches a skill description, the agent SHALL load the skill with the skill tool.
 ```
 
 ### harness/hard-limits.md
@@ -154,12 +154,12 @@ order: 4
 
 # Hard Limits
 
-Only include limits the team actually enforces and cannot be inferred from config files.
-
 - Functions: <= N lines
 - Line length: N characters
 - Files: <= N lines
 ```
+
+The agent SHALL include only limits the team actually enforces and cannot be inferred from config files.
 
 ### harness/security.md
 
@@ -178,6 +178,6 @@ order: 5
 
 ## Rules
 
-- If two topics are small enough, merge them into one file (e.g. hard-limits inside guidelines.md).
-- Task-specific instructions (integration tests, migrations, deployment) can also live in `harness/`.
-- AGENTS.md stays a sommaire — links and one-line descriptions, no detailed content.
+- IF two topics are small enough, THEN the agent SHALL merge them into one file (e.g. hard-limits inside guidelines.md).
+- WHEN the project has task-specific instructions (integration tests, migrations, deployment), the agent SHALL put them in `harness/`.
+- The agent SHALL keep AGENTS.md a sommaire: links and one-line descriptions, no detailed content.

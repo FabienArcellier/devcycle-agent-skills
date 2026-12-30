@@ -4,7 +4,7 @@ depends: []
 flags:
   researched: true
   planned: true
-  implemented: false
+  implemented: true
   reviewed: false
   done: false
 ---
@@ -56,47 +56,47 @@ Public sources: <https://alistairmavin.com/ears/> and <https://en.wikipedia.org/
 
 ### Todo
 
-- [ ] Write the ADR of the capability "Skill instructions", following `harness/harness-docs-adr.md`
+- [x] Write the ADR of the capability "Skill instructions", following `harness/harness-docs-adr.md`
 
 Done when `docs/adr/0003-skill-instructions.md` holds `[adr-0003-yy]` decisions, each with its reason and discarded alternatives, for: the two-level preference; when a script can carry an instruction (its result follows from files or command output, without judgement); the definition of an instruction; EARS without exception; the scope (every skill under `skills/`, templates included). It also holds the EARS pattern table, one example of an EARS sentence that introduces a list or a table, and the public sources.
 
-- [ ] Add the harness guideline that relays the ADR
+- [x] Add the harness guideline that relays the ADR
 
 Done when `harness/skill-instructions.md` states each active decision in short imperative form with its identifier, and the ADR `Enforcement` table links to it.
 
-- [ ] Audit every skill under `skills/` against the ADR
+- [x] Audit every skill under `skills/` against the ADR
 
 Done when `backlog/research/task-3-audit-of-skill-instructions.md` lists every file of `find skills -name '*.md'`, files without finding included, and each instruction that breaks the rule with its location and its target: `command` (an existing CLI), `script` (a new or extended CLI) or `EARS`. Every step in the "Script candidates" table of the implementation note has a finding.
 
-- [ ] Make the harness CLI testable from the root pytest setup
+- [x] Make the harness CLI testable from the root pytest setup
 
 Done when the `dev` group of the root `pyproject.toml` holds `harness` as an editable path source (`skills/harness`), `uv.lock` is regenerated, and `uv run --locked pytest` and `uv run --locked harness-verify-agents --help` succeed.
 
-- [ ] Extend `harness-import` to carry the whole conversion of `harness.import.md`
+- [x] Extend `harness-import` to carry the whole conversion of `harness.import.md`
 
 Done when it creates a missing target directory, takes the title from the H1 only with the file stem as fallback, and refuses a source that is not a `.md` file, and `tests/harness/test_harness_import.py` passes.
 
-- [ ] Add the new commands of the "Script candidates" table
+- [x] Add the new commands of the "Script candidates" table
 
 Done when `harness-changes`, `harness-sessions`, `harness-scan` and `harness-targets` are declared in `skills/harness/pyproject.toml`, each prints JSON on stdout, exits 1 with a message on stderr when it cannot answer, and its Test Plan entry passes.
 
-- [ ] Document the commands and their prerequisites in `skills/harness/INSTALL.md`
+- [x] Document the commands and their prerequisites in `skills/harness/INSTALL.md`
 
 Done when `INSTALL.md` lists every entry of `[project.scripts]` with its usage, and the external programs they call: `git` and `opencode`.
 
-- [ ] Replace the instructions that a command or a script carries
+- [x] Replace the instructions that a command or a script carries
 
 Done when every `command` and `script` finding of the audit is marked applied, each rewritten step runs its command, and no reference still describes the replaced procedure.
 
-- [ ] Rewrite the remaining instructions in EARS
+- [x] Rewrite the remaining instructions in EARS
 
 Done when every `EARS` finding of the audit is marked applied, and a second read of every listed file, recorded in the audit, finds no instruction outside the rule and no lost condition, prohibition or completion bound compared with `git show HEAD:<file>`.
 
-- [ ] Update the repository documentation
+- [x] Update the repository documentation
 
 Done when `harness/technology.md` gives the test command and says that it covers the skill CLI, its `description` has at most 100 characters, and the `tests/` row of `harness/organization.md` names `scripts/` and the skill CLIs.
 
-- [ ] Regenerate the ADR summary and the `AGENTS.md` harness list
+- [x] Regenerate the ADR summary and the `AGENTS.md` harness list
 
 Done when `python3 scripts/adr_summary.py`, `python3 scripts/adr_check_links.py` and `uv run harness-verify-agents . --fix` succeed, and both lists name the new files.
 
@@ -143,7 +143,7 @@ Each unit test runs the installed command in a subprocess and checks its exit co
   - Runner: `uv run pytest tests/harness/test_verify_agents.py`
 - Test category: unit — `tests/harness/test_changes.py`
   - Scenario: scope detected on a feature branch and on the base branch; `main` then `master` then their `origin/` refs; explicit range; untracked, renamed and deleted files; no change; outside a git repository
-  - Environment: throwaway git repositories in `tmp_path`, isolated from `GIT_*` variables like `tests/test_check_infos_erase.py`
+  - Environment: throwaway git repositories in `tmp_path`, isolated from `GIT_*` variables like `tests/checks/test_check_infos_erase.py`
   - Runner: `uv run pytest tests/harness/test_changes.py`
 - Test category: unit — `tests/harness/test_sessions.py`
   - Scenario: scopes `current`, `ses_<id>`, `last <n>` and `since <date>`; one exported file per session, without `--sanitize`; exit 1 when `opencode` is missing or fails
@@ -191,6 +191,18 @@ Each unit test runs the installed command in a subprocess and checks its exit co
 - The uncommitted `description` of `harness/technology.md` exceeds 100 characters, so `harness-verify-agents . --quiet` fails until it is shortened.
 - Related writing rules live in `skills/harness/references/agent-writing.md`.
 - The repository is public (`harness/guidelines.md`): cite only the public EARS sources.
+
+## Implementation notes
+
+- `docs/adr/0003-skill-instructions.md` records the five decisions, the EARS pattern table, the example, the public sources and the enforcement links; `harness/skill-instructions.md` relays them with identifiers.
+- `backlog/research/task-3-audit-of-skill-instructions.md` covers all 26 skill Markdown files; all 288 findings are marked `applied`, and the second read compares every file with `git show HEAD:<file>`.
+- `harness-import` was extended (missing target directory, H1-only title with stem fallback, refusal of `.md` sources only, missing `harness_library` warning); `harness-changes`, `harness-sessions`, `harness-scan` and `harness-targets` were added, declared in `skills/harness/pyproject.toml`, locked and documented in `INSTALL.md`.
+- Root `pyproject.toml` has an editable `harness` dev dependency; the lock files are regenerated. Tests for the six commands live in `tests/harness/`.
+- Todo 8 and 9 rewrote the skill instructions as commands, scripts or EARS. The second read fixed the remaining imperative prose and restored conditions and completion bounds in `harness.improve.md`, `harness.retro.md`, `harness.audit.md`, `harness.audit.compress.md`, `harness.interview.md`, `harness.init.md` and `skills/harness/SKILL.md`.
+- `harness/technology.md` documents the test commands, including `uv run pytest tests/harness` for the skill CLI; `harness/organization.md` names `scripts/`, `tests/checks/` and `tests/harness/`.
+- `docs/adr/README.md` was regenerated and `AGENTS.md` includes `harness/skill-instructions.md`.
+- Verification passed on 2026-12-30: `uv run pytest tests/harness/test_*.py` (31 passed), `uv run pytest tests/checks` (16 passed), `python3 scripts/adr_summary.py --check`, `python3 scripts/adr_check_links.py`, `uv run harness-verify-agents . --quiet`, `npx skills add . --list` (finds `harness`).
+- Concurrent uncommitted work outside task-3 (the pre-commit `check-tests` hook, `tests/checks/`, `harness/tests-guideline.md`, and related edits in `AGENTS.md`, `harness/technology.md`, `harness/organization.md` and `docs/adr/0002-skill-packaging.md`) stays out of the task commit and remains in the working tree.
 
 ## Research
 

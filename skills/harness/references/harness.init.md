@@ -1,32 +1,36 @@
 # /harness.init
 
-Generate or update an AGENTS.md manifest by discovering the three pillars (technology, organization, guidelines) from the repository configs and the user's prompt.
+Generates or updates an AGENTS.md manifest by discovering the three pillars (technology, organization, guidelines) from the repository configs and the user's prompt.
 
 ## Workflow
 
-Run discovery and confirmation before drafting.
+The agent SHALL run discovery and confirmation before drafting.
 
 ### 1. Identify the target location
 
-Check whether the user's initial prompt already specifies the target location, language or rules. If so, use those answers and skip the corresponding question.
+WHEN the user's initial prompt specifies the target location, language or rules, the agent SHALL use those answers and skip the corresponding question.
 
-If not specified, ask the user where the manifest should live:
+IF the prompt does not specify the target location, THEN the agent SHALL ask the user where the manifest should live:
 
 - **Project root** (`AGENTS.md`) for single-package projects
 - **Sub-folder** (`apps/web/AGENTS.md`) for monorepos, sub-applications or packages with different toolchains
 - **Update** an existing `AGENTS.md` if one already exists
 
-If the user did not specify, default to the project root.
+IF the user does not specify, THEN the agent SHALL default to the project root.
 
 ### 2. Set the output language
 
-Check the prompt for an explicit language request. If none, ask the user once. If no answer is provided (for example in an autonomous run), default to English.
+The agent SHALL check the prompt for an explicit language request. IF none is present, THEN the agent SHALL ask the user once. IF no answer is provided (for example in an autonomous run), THEN the agent SHALL default to English.
 
 ### 3. Discover the technology
 
-Use `glob` and `read` to inspect the relevant files. Focus on files in the target directory and its immediate parent if you are writing a sub-project manifest.
+The agent SHALL inspect the target directory and its immediate parent (for a sub-project manifest) with `glob` and `read`, using the config files reported by:
 
-Always look for config files:
+```bash
+harness-scan <target-directory>
+```
+
+The command reports the config files present and the statically configured hard limits. The agent SHALL look for:
 
 - `pyproject.toml`, `setup.py`, `setup.cfg`, `requirements*.txt`
 - `package.json`, `yarn.lock`, `pnpm-lock.yaml`
@@ -37,7 +41,7 @@ Always look for config files:
 - Any `tox.ini`, `.pre-commit-config.yaml`, `ruff.toml`, `mypy.ini`, `pytest.ini`
 - `Dockerfile`, `docker-compose.yml`, `.tool-versions`, `.nvmrc`, `.python-version`
 
-Extract:
+The agent SHALL extract:
 
 - **Language + runtime version** (Python 3.12, Node 20, Go 1.22)
 - **Framework** (Django, FastAPI, React, Vue, Next.js, Spring Boot)
@@ -49,9 +53,9 @@ Extract:
 - **Build/run commands** (`make tests`, `poetry run pytest`, `npm run build`)
 - **CI pipeline commands**
 
-Include only tools actually present in the config files.
+The agent SHALL include only tools actually present in the config files.
 
-Quick lookup (verify against the actual config files):
+Quick lookup (the agent SHALL verify against the actual config files):
 
 | File | What to extract |
 |------|-----------------|
@@ -64,7 +68,7 @@ Quick lookup (verify against the actual config files):
 | `Dockerfile` / `docker-compose.yml` | Runtime, services, base image |
 | `.tool-versions` / `.python-version` / `.nvmrc` | Language/runtime versions |
 
-Default assumptions (only if explicitly confirmed):
+Default assumptions (the agent SHALL use them only if explicitly confirmed):
 
 | Stack | Defaults |
 |-------|----------|
@@ -74,9 +78,7 @@ Default assumptions (only if explicitly confirmed):
 
 ### 4. Discover the repository organization
 
-Scan the directory tree to understand how the codebase is structured. Use `glob` with limited-depth patterns or `ls` on top-level directories.
-
-Capture:
+The agent SHALL scan the directory tree with `glob` limited-depth patterns or `ls` on top-level directories and capture:
 
 - **Top-level directory layout** — what each directory contains and its role
 - **Module boundaries** — how packages/modules relate, what depends on what
@@ -84,7 +86,7 @@ Capture:
 - **Key files** — routing, config, schema definitions, migration directories
 - **Naming patterns** — how directories and files are named (feature-based, layer-based, domain-based)
 
-Capture only the structure an agent needs to navigate the codebase without guessing, not every file.
+The agent SHALL capture only the structure an agent needs to navigate the codebase without guessing, not every file.
 
 Example output:
 
@@ -98,9 +100,13 @@ src/
 
 ### 5. Discover guidelines
 
-Read `[references/hard-limits.md](hard-limits.md)` first.
+The agent SHALL read [references/hard-limits.md](hard-limits.md) first, then run:
 
-Scan config files for explicit hard limits:
+```bash
+harness-scan <target-directory>
+```
+
+The agent SHALL use the reported limits and the config files they come from:
 
 - `.editorconfig` (`indent_size`, `max_line_length`)
 - `pyproject.toml` (`[tool.ruff].line-length`, `[tool.black].line-length`, `[tool.pylint.messages_control].max-module-lines`)
@@ -109,9 +115,9 @@ Scan config files for explicit hard limits:
 - `.prettierrc`, `.prettierrc.json`, `package.json` (`prettier.printWidth`)
 - `eslint.config.js`, `.eslintrc.*` (`max-len`, `max-lines`, `max-lines-per-function`, `complexity`)
 
-For each limit that the user provided or that exists in a current `AGENTS.md`, compare it with the value found in config files. If they conflict, report the inconsistency and ask which value to keep. If the user did not provide a limit but config files do, propose adopting the configured value.
+WHEN the user or a current `AGENTS.md` provides a limit, the agent SHALL compare it with the value found in config files. IF they conflict, THEN the agent SHALL report the inconsistency and ask which value to keep. IF the user did not provide a limit but config files do, THEN the agent SHALL propose adopting the configured value.
 
-Then capture guidelines that are **implicit** — not enforced by a tool but followed by the team:
+The agent SHALL then capture guidelines that are **implicit** — not enforced by a tool but followed by the team:
 
 - **Architecture rules** — layer dependencies, separation of concerns, dependency direction (e.g. "domain must not import from infra"), patterns used (repository, service, factory)
 - **Design charter** (for UI projects) — component conventions, styling approach (CSS modules, Tailwind, styled-components), design tokens, theming rules
@@ -119,23 +125,23 @@ Then capture guidelines that are **implicit** — not enforced by a tool but fol
 - **Behavioral rules** — always/never rules (never commit secrets, always read before editing, always prefer editing over creating)
 - **Security rules** — secrets handling, allowed registries, dependency pinning
 
-If you are in an interactive session and the user has not specified these rules, ask at most 3-5 concise questions (see [references/harness.interview.md](harness.interview.md) for suggested questions).
+WHEN the agent runs in an interactive session and the user has not specified these rules, the agent SHALL ask at most 3-5 concise questions (see [references/harness.interview.md](harness.interview.md) for suggested questions).
 
-Do not wait indefinitely. If a question is unanswered, proceed with the default.
+The agent SHALL NOT wait indefinitely; IF a question is unanswered, THEN the agent SHALL proceed with the default.
 
 ### 6. Read existing AGENTS.md + harness documents
 
-If an `AGENTS.md` already exists at the target path:
+IF an `AGENTS.md` already exists at the target path, THEN the agent SHALL:
 
-1. Read it completely.
-2. Read all files in the `harness/` directory if it exists.
-3. Note sections that look hand-written (custom behavioral rules, project-specific conventions).
-4. Preserve those sections in the updated files.
-5. Update only stale tooling, missing commands and structure changes.
+1. read it completely;
+2. read all files in the `harness/` directory if it exists;
+3. note sections that look hand-written (custom behavioral rules, project-specific conventions);
+4. preserve those sections in the updated files;
+5. update only stale tooling, missing commands and structure changes.
 
 ### 7. Draft harness documents with frontmatter
 
-Read [agent-writing.md](agent-writing.md) and [agents.template.md](agents.template.md) first. Each file starts with the frontmatter defined in [Frontmatter schema](agents.template.md#frontmatter-schema): `title` and `description` required, `order` optional. Write the H1 heading (using `title`), then the content for the relevant pillar:
+The agent SHALL read [agent-writing.md](agent-writing.md) and [agents.template.md](agents.template.md) first. Each file SHALL start with the frontmatter defined in [Frontmatter schema](agents.template.md#frontmatter-schema): `title` and `description` required, `order` optional. The agent SHALL write the H1 heading (using `title`), then the content for the relevant pillar:
 
 - `harness/technology.md` — detected technology, tooling, build/test/lint commands
 - `harness/organization.md` — directory structure, module boundaries, entry points
@@ -143,54 +149,41 @@ Read [agent-writing.md](agent-writing.md) and [agents.template.md](agents.templa
 - `harness/hard-limits.md` — hard limits from config files and user rules
 - `harness/security.md` — security rules
 
-Only create files that have useful content. Merge small topics into a single file if needed. Fill in placeholders with facts from the config files and codebase, not generic boilerplate.
+The agent SHALL create only files that have useful content, merge small topics into a single file if needed, and fill placeholders with facts from the config files and codebase, not generic boilerplate.
 
 ### 8. Generate AGENTS.md sommaire from frontmatters
 
-Regenerate the sommaire section under `## Harness` in AGENTS.md:
-
-```bash
-harness-verify-agents <project-root> --fix
-```
-
-The command reads each frontmatter and writes the entries; never hand-write sommaire entries. See [agents.template.md](agents.template.md) → "AGENTS.md (sommaire)" for the entry format.
+The agent SHALL regenerate the sommaire section under `## Harness` in AGENTS.md with `harness-verify-agents <project-root> --fix`. The command reads each frontmatter and writes the entries; the agent SHALL NOT hand-write sommaire entries. See [agents.template.md](agents.template.md) → "AGENTS.md (sommaire)" for the entry format.
 
 ### 9. Add the `## Agent capabilities` section
 
-After the `## Harness` sommaire, add a `## Agent capabilities` section (see [agents.template.md](agents.template.md) → "Agent capabilities"). This is a generic template that tells an agent how to work autonomously: boot the app, run the CI, run unit tests, and test the application.
+The agent SHALL add a `## Agent capabilities` section after the `## Harness` sommaire (see [agents.template.md](agents.template.md) → "Agent capabilities"). This is a generic template that tells an agent how to work autonomously: boot the app, run the CI, run unit tests, and test the application.
 
-Fill each bullet with the **actual** commands of the target repo (analyze the repo and document the commands identified):
+The agent SHALL fill each bullet with the **actual** commands of the target repo; it SHALL analyze the repo and document the commands identified:
 
 - **Boot the app** — the real command(s) to boot/run the app (e.g. `make install`, `docker compose up -d`, `poetry run <app>`).
-- **Browser testing** — only if the `chrome-devtools` MCP is actually configured in the project's MCP config and there is a browser-testable app; otherwise omit.
+- **Browser testing** — only if the `chrome-devtools` MCP is actually configured in the project's MCP config and there is a browser-testable app; omitted otherwise.
 - **CI / Ruff** — the real CI command(s) and the actual Ruff scope.
 - **Skills** — the agent skills documented in `harness/guidelines.md` → "Skills".
 
-Also add the corresponding detailed content to `harness/technology.md` (an "Agent workflow" subsection) and `harness/guidelines.md` (a "Skills" subsection), per the template. Omit any bullet that does not apply to the target repo.
+The agent SHALL also add the corresponding detailed content to `harness/technology.md` (an "Agent workflow" subsection) and `harness/guidelines.md` (a "Skills" subsection), per the template, and SHALL omit any bullet that does not apply to the target repo.
 
 ### 10. Present and confirm (interactive only)
 
-If you are in a conversation with a human user, show the draft and ask:
+IF the agent runs in a conversation with a human user, THEN the agent SHALL show the draft and ask:
 
 > "Here are the proposed AGENTS.md and harness/ files. Does this look right? Anything to add, remove or change?"
 
-Wait for explicit confirmation before writing the file.
+The agent SHALL wait for explicit confirmation before writing the file.
 
-If you are running autonomously (for example as a subagent with a fixed prompt), write the file directly after completing the draft and report the path.
+IF the agent runs autonomously (for example as a subagent with a fixed prompt), THEN the agent SHALL write the file directly after completing the draft and report the path.
 
 ### 11. Write the files
 
-Use the `write` tool to create AGENTS.md at the target path and each file in the `harness/` directory. If existing files were read, prefer `edit` to preserve hand-written rules where possible.
+The agent SHALL use the `write` tool to create AGENTS.md at the target path and each file in the `harness/` directory. IF existing files were read, THEN the agent SHALL prefer `edit` to preserve hand-written rules where possible.
 
-After writing, tell the user the file paths and give them one concise summary of what was captured.
+After writing, the agent SHALL tell the user the file paths and give one concise summary of what was captured.
 
 ### 12. Verify
 
-Run the structural check; done only when it exits 0:
-
-```bash
-harness-verify-agents <project-root> --fix
-harness-verify-agents <project-root> --quiet
-```
-
-Fix any reported frontmatter or sommaire error before reporting success.
+The agent SHALL run `harness-verify-agents <project-root> --fix`. The command regenerates the sommaire and verifies it; the step is done only when the command exits 0. The agent SHALL fix any reported frontmatter or sommaire error before reporting success.

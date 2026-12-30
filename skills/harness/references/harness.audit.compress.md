@@ -1,8 +1,8 @@
 # /harness.audit.compress
 
-Walk the entire harness (`AGENTS.md` + `harness/*.md`) to lighten it as much as possible and reduce the size it occupies in the model's context.
+Walks the entire harness (`AGENTS.md` + `harness/*.md`) to lighten it as much as possible and reduce the size it occupies in the model's context.
 
-Classify each documented rule/decision as `inferable standard` or `project-specific` (see [Core principle](#core-principle)); only inferable standards are candidates for removal or compression.
+The agent SHALL classify each documented rule/decision as `inferable standard` or `project-specific` (see [Core principle](#core-principle)); only inferable standards are candidates for removal or compression.
 
 **This command modifies nothing.** It only produces a report.
 
@@ -13,11 +13,11 @@ Classify each documented rule/decision as `inferable standard` or `project-speci
   - `AGENTS.md` — review only the root sommaire
   - `<file>` — review only a specific harness document
 
-When omitted, default = `repo`.
+WHEN the scope is omitted, the agent SHALL default to `repo`.
 
 ## Output
 
-A report listing **up to 10 changes**, ordered by impact (largest context savings first), with for each item:
+The agent SHALL produce a report listing **up to 10 changes**, ordered by impact (largest context savings first), with for each item:
 
 - **#** — sequential number
 - **Priority** — `HIGH` / `MEDIUM` / `LOW` (impact on context size)
@@ -31,13 +31,13 @@ The report ends with a short summary and a question: "Do you want to apply some 
 
 ## Prerequisites
 
-- An `AGENTS.md` must exist at the root (or subdirectory). If it does not, ask the user to run `/harness.init` first and stop.
-- A `harness/` directory must exist. If it does not, report it.
-- This command is **read-only**: no file modification.
+- IF no `AGENTS.md` exists at the root (or subdirectory), THEN the agent SHALL ask the user to run `/harness.init` first and stop.
+- IF no `harness/` directory exists, THEN the agent SHALL report it.
+- The agent SHALL keep this command **read-only**: no file modification.
 
 ## Core principle
 
-The harness is a **lean sommaire** that points to detailed documents. It must contain only what an agent **cannot infer** on its own. Compression consists of removing what the model already knows, strictly keeping what is project-specific.
+The harness is a **lean sommaire** that points to detailed documents. It contains only what an agent **cannot infer** on its own. Compression consists of removing what the model already knows, strictly keeping what is project-specific.
 
 Two classes:
 
@@ -48,25 +48,25 @@ Two classes:
 
 ### 1. Load the harness
 
-1. Read `AGENTS.md` — the sommaire and inline rules.
-2. Read all `harness/*.md` — every title, frontmatter, rule, structure, technology.
-3. Note each **documented element** (bullets, `<HARD LIMIT>` blocks, "must"/"never"/"always" statements, trees, commands).
+1. The agent SHALL read `AGENTS.md` — the sommaire and inline rules.
+2. The agent SHALL read all `harness/*.md` — every title, frontmatter, rule, structure, technology.
+3. The agent SHALL note each **documented element** (bullets, `<HARD LIMIT>` blocks, "must"/"never"/"always" statements, trees, commands).
 
 ### 2. Classify each element
 
-Apply the two classes from [Core principle](#core-principle) to every documented element. When in doubt, lean toward `project-specific` (removal must be safe).
+The agent SHALL apply the two classes from [Core principle](#core-principle) to every documented element. WHEN in doubt, the agent SHALL lean toward `project-specific` (removal must be safe).
 
 ### 3. Evaluate savings
 
-Estimate the number of lines and token impact of each proposed removal/compression. The `harness/*.md` files are only loaded on demand, but the **sommaire loaded every turn** (in context) is the most expensive: prioritize elements of `AGENTS.md` itself.
+The agent SHALL estimate the number of lines and token impact of each proposed removal/compression. The `harness/*.md` files are only loaded on demand, but the **sommaire loaded every turn** (in context) is the most expensive: the agent SHALL prioritize elements of `AGENTS.md` itself.
 
 ### 4. Select the 10 changes
 
-Sort all candidates by decreasing savings. Keep the **10 most profitable**. If there are fewer than 10 candidates, report the actual number. Each candidate must have at least one element classified `inferable standard` (otherwise it is excluded — never remove project-specific content).
+The agent SHALL sort all candidates by decreasing savings and keep the **10 most profitable**. IF there are fewer than 10 candidates, THEN the agent SHALL report the actual number. Each candidate SHALL have at least one element classified `inferable standard`; otherwise the agent SHALL exclude it and SHALL NEVER remove project-specific content.
 
 ### 5. Present the report
 
-Present the report in the following format:
+The agent SHALL present the report in the following format:
 
 ```
 ## Harness compression report
@@ -96,7 +96,7 @@ No modification performed.
 
 ### 6. Modify nothing
 
-**Do not modify any file.** This command is read-only. If the user wants to apply the changes, they must run a separate modification command (e.g. `/harness.improve`), or do it manually.
+The agent SHALL NOT modify any file; this command is read-only. IF the user wants to apply the changes, THEN the user SHALL run a separate modification command (e.g. `/harness.improve`) or do it manually.
 
 ## Can Modify
 
@@ -104,10 +104,10 @@ Nothing — read-only command.
 
 ## Must NOT
 
-- Modify `AGENTS.md` or `harness/*.md`
-- Remove an element classified `project-specific`
-- Present a `standard` change as if it were specific, or the reverse
-- Propose a removable element without notable savings (unnecessary noise)
+- The agent SHALL NOT modify `AGENTS.md` or `harness/*.md`.
+- The agent SHALL NOT remove an element classified `project-specific`.
+- The agent SHALL NOT present a `standard` change as if it were specific, or the reverse.
+- The agent SHALL NOT propose a removable element without notable savings (unnecessary noise).
 
 ## When to use
 
@@ -117,9 +117,9 @@ Nothing — read-only command.
 
 ## When NOT to use
 
-- To modify the harness — use `/harness.init`, `/harness.add`, `/harness.improve`
-- To check guideline compliance — use `/harness.audit`
-- When there is no existing harness to compress
+- WHEN the goal is to modify the harness, the agent SHALL use `/harness.init`, `/harness.add`, or `/harness.improve`.
+- WHEN the goal is to check guideline compliance, the agent SHALL use `/harness.audit`.
+- WHEN there is no existing harness to compress, the agent SHALL NOT run this command.
 
 ## Example
 

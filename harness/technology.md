@@ -1,6 +1,6 @@
 ---
 title: Technology
-description: Tooling and commands to install the environment, run tests and git hooks, preview the site and the published skills
+description: Tooling and commands for setup, tests, git hooks, site preview and published skills
 order: 3
 ---
 
@@ -12,6 +12,7 @@ The repository holds Markdown skills, a static HTML site and Python 3 scripts. T
 
 - Install the environment and the git hooks: `uv sync && uv run pre-commit install`
 - Run the tests: `uv run pytest`
+- Run the skill CLI tests: `uv run pytest tests/harness` (covers the installed `harness-*` commands)
 - Run the git hooks without committing: `uv run pre-commit run --all-files`
 - Preview the site: `python3 -m http.server -d site`
 - List the skills the CLI finds in the working tree: `npx skills add . --list`

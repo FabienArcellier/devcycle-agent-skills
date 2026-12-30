@@ -7,12 +7,16 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+    "harness",
     "pre-commit>=4.0",
     "pytest>=8.0",
 ]
 
 [tool.uv]
 package = false
+
+[tool.uv.sources]
+harness = { path = "skills/harness", editable = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

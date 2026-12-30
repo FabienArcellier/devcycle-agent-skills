@@ -2,6 +2,6 @@
 description: Scan code changes and propose harness improvements
 ---
 
-Run the /harness.improve command of the harness skill
+The agent SHALL run the `/harness.improve` command of the harness skill.
 
 /harness.improve $ARGUMENTS

@@ -3,7 +3,8 @@
 The harness skill has two parts, installed independently:
 
 1. the **CLI helpers** that script the mechanical steps (AGENTS.md sommaire
-   verification and regeneration, `harness_library` import);
+   verification and regeneration, `harness_library` import, change scope,
+   session export, config scan and target discovery);
 2. the **command wrappers** in `commands/` that expose `/harness.*` in your agent.
 
 ## 1. CLI helpers
@@ -22,10 +23,34 @@ pipx install .
 
 Both install the same executables:
 
-- `harness-verify-agents [PROJECT_ROOT]` - verify (or `--fix` regenerate) the
-  AGENTS.md sommaire against the `harness/*.md` frontmatters
-- `harness-import --source <file> --target-dir <harness-dir>` - import an
-  exported `harness_library` file into a project's `harness/` directory
+- `harness-verify-agents [PROJECT_ROOT] [--fix] [--quiet]` - verify the
+  AGENTS.md sommaire against the `harness/*.md` frontmatters; `--fix`
+  regenerates the sommaire and then verifies it
+- `harness-import --source <file> --target-dir <harness-dir> [--dry-run]` -
+  import an exported `harness_library` file into a project's `harness/`
+  directory; the source must be a `.md` file
+- `harness-changes [scope]` - report the base branch, the scope and the changed
+  files with status as JSON; `scope` is `branch`, `session` or `<ref>..<ref>`
+- `harness-sessions [scope]` - select sessions and export them to a temporary
+  directory; `scope` is `current`, `ses_<id>`, `last <n>` or
+  `since <YYYY-MM-DD>`
+- `harness-scan [dir]` - report the config files present and the statically
+  configured hard limits with their source as JSON; it lists a JavaScript
+  ESLint config for the agent to read
+- `harness-targets [dir]` - report every `AGENTS.md`, its `harness/` directory
+  and the next free `order` as JSON
+
+The JSON commands (`harness-changes`, `harness-sessions`, `harness-scan`,
+`harness-targets`) print a JSON object on stdout and exit 1 with a message on
+stderr when they cannot answer.
+
+Prerequisites:
+
+- Python 3.10 or later. `uv` or `pipx` installs the Python dependencies (click,
+  and tomli on Python 3.10).
+- `git` on `PATH` for `harness-changes`.
+- `opencode` on `PATH` for `harness-sessions`, which calls
+  `opencode session list --format json` and `opencode session export <id>`.
 
 Reinstall after editing the skill with `uv tool install --force .`. If the skill
 was previously installed via pipx, uninstall that package first to avoid stale

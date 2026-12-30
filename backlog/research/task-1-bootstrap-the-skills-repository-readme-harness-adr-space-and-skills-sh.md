@@ -20,7 +20,7 @@ External source: `vercel-labs/skills` at commit `d39719a`. Paths that start with
 ### Code Zones
 
 - `backlog/tasks/task-1-bootstrap-the-skills-repository-readme-harness-adr-space-and-skills-sh.md(32:61)` — todos
-- `backlog/tasks/task-1-bootstrap-the-skills-repository-readme-harness-adr-space-and-skills-sh.md(93:117)` — packaging facts and session constraints
+- `backlog/tasks/task-1-bootstrap-the-skills-repository-readme-harness-adr-space-and-skills-sh.md(94:120)` — packaging facts and session constraints
 
 ### Harness Rules
 

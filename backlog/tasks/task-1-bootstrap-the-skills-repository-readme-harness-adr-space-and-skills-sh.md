@@ -3,7 +3,7 @@ id: task-1
 depends: []
 flags:
   researched: true
-  planned: true
+  planned: false
   implemented: false
   reviewed: false
   done: false
@@ -31,7 +31,7 @@ This task lays the foundation: an English repository, a short README, a harness,
 
 ### Todo
 
-- [ ] Write a short `README.md` in English: purpose, install command `npx skills add FabienArcellier/devcycle-agent-skills`, a statement that no skill is published yet
+- [ ] Write a short `README.md` in English: purpose, install command `npx skills add https://github.com/FabienArcellier/devcycle-agent-skills`, a statement that no skill is published yet
 
 A read of `README.md` finds the three elements.
 
@@ -51,7 +51,7 @@ The ADR has a row in `docs/adr/README.md`; a read finds each listed decision wit
 
 Every guideline cites an `[adr-0002-yy]` identifier, `harness-verify-agents . --fix` lists the file in `AGENTS.md`, and the "documentation checks" entries are satisfied.
 
-- [ ] Create `site/index.html` in English: purpose, install command, statement that no skill is published yet, link to the repository
+- [ ] Create `site/index.html` in English: purpose, install command `npx skills add https://github.com/FabienArcellier/devcycle-agent-skills`, statement that no skill is published yet, link to the repository
 
 The "manual check" entry is satisfied.
 
@@ -72,6 +72,7 @@ A read finds the trigger on `main`, `path: site`, the actions and permissions li
 - `scripts/adr_summary.py`
 - `scripts/adr_check_links.py`
 - `site/index.html`
+- `site/style.css`
 - `.github/workflows/pages.yml`
 
 ### Test Plan
@@ -114,6 +115,9 @@ A read finds the trigger on `main`, `path: site`, the actions and permissions li
 - The repository owner sets the Pages source to "GitHub Actions".
 - Out of scope, deferred by the user: distribution of a skill that needs a CLI (no rule in ADR 0002) and a CI workflow for the ADR checks.
 - Out of scope, later tasks: the list of development-cycle skills, their list on the site and the pack creation in the skills.sh web UI.
+- Test Plan run on 2026-12-30, all entries satisfied: summary command stable, `--check` fails on a changed summary, link check and `harness-verify-agents . --quiet` exit 0, page checked in a browser (only `favicon.ico` returns 404).
+- Not run: `npx skills add . --list`, the Pages workflow.
+- Change request: install everywhere with `npx skills add https://github.com/FabienArcellier/devcycle-agent-skills`. Applies to `README.md`, `site/index.html`, the `Install` section of `docs/adr/0002-skill-packaging.md` and the `Install` example of `harness/guidelines.md`.
 
 ## Research
 

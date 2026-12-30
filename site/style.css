@@ -1,0 +1,5 @@
+:root { color-scheme: light dark; }
+body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; padding: 3rem 1.25rem; }
+main { max-width: 40rem; margin: 0 auto; }
+pre { padding: 1rem; overflow-x: auto; border: 1px solid #8886; border-radius: 6px; }
+.status { font-style: italic; }

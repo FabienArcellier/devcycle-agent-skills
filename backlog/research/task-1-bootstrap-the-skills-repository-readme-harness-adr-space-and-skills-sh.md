@@ -122,7 +122,7 @@ Discovered from: repository tree. No `AGENTS.md`, `harness/`, test folder, test 
 
 ## Open Questions
 
-None blocks the plan. The plan applies each suggested answer unless the user says otherwise.
+None blocks the plan. The user deferred questions 1 and 3: the plan does not apply their suggested answers, adds no install rule to ADR 0002 and adds no CI check. The plan applies the answer to question 2.
 
 1. **Question**: How does a user install a skill that ships a CLI or command wrappers?
    - **Impact**: decides whether existing skills such as `devtask` can be published unchanged.

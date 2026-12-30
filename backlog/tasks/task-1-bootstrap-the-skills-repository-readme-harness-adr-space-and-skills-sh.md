@@ -103,3 +103,5 @@ The workflow uploads `site/` only, and `README.md` links the site URL.
 - List the skills on the GitHub Pages site once they exist.
 - Add the development-cycle skills and name the list to ship.
 - Create the pack in the skills.sh web UI once the skills are published.
+- Deferred by the user: how a skill that needs a CLI is distributed. ADR 0002 records no rule on this point.
+- Deferred by the user: a CI workflow for the ADR summary and link checks.

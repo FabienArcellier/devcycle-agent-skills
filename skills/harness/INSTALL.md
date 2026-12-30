@@ -37,12 +37,15 @@ Both install the same executables:
 - `harness-scan [dir]` - report the config files present and the statically
   configured hard limits with their source as JSON; it lists a JavaScript
   ESLint config for the agent to read
-- `harness-targets [dir]` - report every `AGENTS.md`, its `harness/` directory
-  and the next free `order` as JSON
+- `harness-targets [dir]` - report every `AGENTS.md` and its `harness/`
+  directory as JSON
 
 The JSON commands (`harness-changes`, `harness-sessions`, `harness-scan`,
 `harness-targets`) print a JSON object on stdout and exit 1 with a message on
-stderr when they cannot answer.
+stderr when they cannot answer. `harness-sessions` exits 3 when `opencode` is
+missing, so that `/harness.retro` can fall back to the local session store.
+`harness-scan` does not fail on an unreadable or malformed config file: it
+lists the file under `unreadable`.
 
 Prerequisites:
 
@@ -111,7 +114,7 @@ Gemini CLI expects TOML instead of Markdown; convert each wrapper, for example
 
 ```bash
 mkdir -p ~/.gemini/commands
-printf 'prompt = """\nRun the /harness.init command of the harness skill\n/harness.init $ARGUMENTS\n"""\n' \
+printf 'prompt = """\nWHEN the user invokes this command, the agent SHALL run the /harness.init command of the harness skill.\n/harness.init $ARGUMENTS\n"""\n' \
   > ~/.gemini/commands/harness.init.toml
 ```
 

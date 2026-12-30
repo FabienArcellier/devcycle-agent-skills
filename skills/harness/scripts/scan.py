@@ -6,7 +6,8 @@ Usage:
 
 The script reads static configuration files and prints JSON on stdout. A
 JavaScript ESLint config cannot be read statically, so it is listed for the
-agent to read.
+agent to read. An unreadable or malformed config file is listed under
+`unreadable` and the scan continues.
 """
 
 import argparse
@@ -112,37 +113,31 @@ def add_limit(
     )
 
 
-def load_toml(path: Path):
-    """Parse a TOML file, returning an empty dict on failure."""
-    try:
-        return tomllib.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        return None
+def read_text(path: Path) -> str:
+    """Read a config file; raise OSError or ValueError when unreadable."""
+    return path.read_text(encoding="utf-8")
+
+
+def load_toml(path: Path) -> dict:
+    """Parse a TOML file; raise ValueError when malformed."""
+    return tomllib.loads(read_text(path))
 
 
 def load_json(path: Path):
-    """Parse a JSON file, returning None on failure."""
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        return None
+    """Parse a JSON file; raise ValueError when malformed."""
+    return json.loads(read_text(path))
 
 
-def load_ini(path: Path) -> configparser.ConfigParser | None:
-    """Parse an INI-style file."""
+def load_ini(path: Path) -> configparser.ConfigParser:
+    """Parse an INI-style file; raise configparser.Error when malformed."""
     parser = configparser.ConfigParser(interpolation=None)
-    try:
-        parser.read(path, encoding="utf-8")
-    except Exception:
-        return None
+    parser.read_string(read_text(path), source=path.name)
     return parser
 
 
 def scan_pyproject(path: Path, limits: list[dict]) -> None:
     """Read documented hard-limit keys from pyproject.toml."""
     data = load_toml(path)
-    if not isinstance(data, dict):
-        return
     source = path.name
     mappings = [
         ("line_length", ["tool", "ruff", "line-length"], "tool.ruff.line-length"),
@@ -208,16 +203,18 @@ def scan_pyproject(path: Path, limits: list[dict]) -> None:
 def scan_ruff(path: Path, limits: list[dict]) -> None:
     """Read line-length and indent-width from ruff.toml or ruff.cfg."""
     source = path.name
-    data = load_toml(path)
-    if isinstance(data, dict):
+    try:
+        data = load_toml(path)
+    except ValueError:
+        if path.name != "ruff.cfg":
+            raise
+    else:
         add_limit(limits, "line_length", "line-length", data.get("line-length"), source)
         add_limit(
             limits, "indentation", "indent-width", data.get("indent-width"), source
         )
         return
     parser = load_ini(path)
-    if parser is None:
-        return
     for section in parser.sections():
         for key, value in parser.items(section):
             if key == "line-length":
@@ -230,7 +227,7 @@ def scan_editorconfig(path: Path, limits: list[dict]) -> None:
     """Read max_line_length and indent_size from .editorconfig."""
     source = path.name
     section = ""
-    for raw in path.read_text(encoding="utf-8").splitlines():
+    for raw in read_text(path).splitlines():
         line = raw.strip()
         if not line or line.startswith("#") or line.startswith(";"):
             continue
@@ -250,7 +247,7 @@ def scan_editorconfig(path: Path, limits: list[dict]) -> None:
 def scan_ini_limits(path: Path, limits: list[dict]) -> None:
     """Read flake8 limits from setup.cfg or tox.ini."""
     parser = load_ini(path)
-    if parser is None or not parser.has_section("flake8"):
+    if not parser.has_section("flake8"):
         return
     source = path.name
     for key, value in parser.items("flake8"):
@@ -271,13 +268,16 @@ def scan_package_json(path: Path, limits: list[dict]) -> None:
 
 def scan_prettierrc(path: Path, limits: list[dict]) -> None:
     """Read printWidth from a JSON or simple YAML Prettier config."""
-    data = load_json(path)
+    text = read_text(path)
+    try:
+        data = json.loads(text)
+    except ValueError:
+        # .prettierrc may be YAML; a .json file or an object literal may not.
+        if path.suffix == ".json" or text.lstrip().startswith("{"):
+            raise
+        data = None
     value = data.get("printWidth") if isinstance(data, dict) else None
     if value is None:
-        try:
-            text = path.read_text(encoding="utf-8")
-        except OSError:
-            text = ""
         match = re.search(r"^printWidth:\s*(\d+)\s*$", text, re.MULTILINE)
         if match:
             value = int(match.group(1))
@@ -285,31 +285,28 @@ def scan_prettierrc(path: Path, limits: list[dict]) -> None:
 
 
 def eslint_rule_value(spec):
-    """Return the numeric option of an ESLint rule, or None when disabled."""
-    if spec is None:
+    """Return the configured option of an ESLint rule, or None when unset.
+
+    A severity alone ("error", 2, ["warn"]) sets no limit.
+    """
+    if not isinstance(spec, list) or len(spec) < 2 or spec[0] in ("off", 0):
         return None
-    if isinstance(spec, (int, str)):
-        if spec in ("off", 0):
-            return None
-        return spec
-    if isinstance(spec, list):
-        severity = spec[0] if spec else None
-        if severity in ("off", 0):
-            return None
-        if len(spec) < 2:
-            return severity
-        option = spec[1]
-        if isinstance(option, dict):
-            for name in ("code", "max", "maxLines", "maxStatements"):
-                if name in option:
-                    return option[name]
-        return option
-    return spec
+    option = spec[1]
+    if isinstance(option, dict):
+        for name in ("code", "max", "maximum", "maxLines", "maxStatements"):
+            if name in option:
+                return option[name]
+        return None
+    return option
 
 
 def scan_eslint_json(path: Path, limits: list[dict]) -> bool:
     """Read limit rules from a JSON ESLint config; return True when parsed."""
-    data = load_json(path)
+    text = read_text(path)
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return False
     if not isinstance(data, dict):
         return False
     rules = data.get("rules")
@@ -357,47 +354,50 @@ def scan_directory(root: Path) -> dict:
     config_files = discover_config_files(root)
     limits: list[dict] = []
     manual_reads: list[dict] = []
+    unreadable: list[dict] = []
 
     for relative in config_files:
         path = root / relative
         name = path.name
-        if name == "pyproject.toml":
-            scan_pyproject(path, limits)
-        elif name in ("ruff.toml", "ruff.cfg"):
-            scan_ruff(path, limits)
-        elif name == ".editorconfig":
-            scan_editorconfig(path, limits)
-        elif name in ("setup.cfg", "tox.ini"):
-            scan_ini_limits(path, limits)
-        elif name == "package.json":
-            scan_package_json(path, limits)
-        elif name in (".prettierrc", ".prettierrc.json"):
-            scan_prettierrc(path, limits)
-        elif is_js_eslint(name):
-            manual_reads.append(
-                {
-                    "file": relative,
-                    "reason": "JavaScript ESLint config cannot be parsed statically; read it to find the configured rules",
-                    "keys": ESLINT_MANUAL_KEYS,
-                }
-            )
-        elif name == ".eslintrc.json":
-            scan_eslint_json(path, limits)
-        elif name.startswith(".eslintrc"):
-            if not scan_eslint_json(path, limits):
+        try:
+            if name == "pyproject.toml":
+                scan_pyproject(path, limits)
+            elif name in ("ruff.toml", "ruff.cfg"):
+                scan_ruff(path, limits)
+            elif name == ".editorconfig":
+                scan_editorconfig(path, limits)
+            elif name in ("setup.cfg", "tox.ini"):
+                scan_ini_limits(path, limits)
+            elif name == "package.json":
+                scan_package_json(path, limits)
+            elif name in (".prettierrc", ".prettierrc.json"):
+                scan_prettierrc(path, limits)
+            elif is_js_eslint(name):
                 manual_reads.append(
                     {
                         "file": relative,
-                        "reason": "ESLint config is not JSON; read it to find the configured rules",
+                        "reason": "JavaScript ESLint config cannot be parsed statically; read it to find the configured rules",
                         "keys": ESLINT_MANUAL_KEYS,
                     }
                 )
+            elif name.startswith(".eslintrc"):
+                if not scan_eslint_json(path, limits):
+                    manual_reads.append(
+                        {
+                            "file": relative,
+                            "reason": "ESLint config is not JSON; read it to find the configured rules",
+                            "keys": ESLINT_MANUAL_KEYS,
+                        }
+                    )
+        except (OSError, ValueError, configparser.Error) as exc:
+            unreadable.append({"file": relative, "reason": str(exc)})
 
     return {
         "directory": str(root),
         "config_files": config_files,
         "limits": limits,
         "manual_reads": manual_reads,
+        "unreadable": unreadable,
     }
 
 

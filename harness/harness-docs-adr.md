@@ -1,7 +1,6 @@
 ---
 title: ADR
 description: Find, write, review, change and deprecate the Architecture Decision Records of docs/adr
-order: 4
 ---
 
 # ADR

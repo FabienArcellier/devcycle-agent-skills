@@ -33,7 +33,7 @@ WHEN the agent creates a harness document or modifies an existing one, the agent
 
 Frontmatter is the single source of truth for the sommaire:
 
-- Every harness document SHALL declare `title` and `description`; `order` is optional.
+- Every harness document SHALL declare `title` and `description`.
 - The `description` SHALL front-load the topic word, stay on one line and omit the trailing period; the sommaire copies it verbatim.
 - WHEN the agent writes or changes a harness document, the agent SHALL run `harness-verify-agents <project-root> --fix`; the step is done only when the command exits 0.
 

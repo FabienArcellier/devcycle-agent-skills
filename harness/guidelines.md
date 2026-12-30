@@ -1,7 +1,6 @@
 ---
 title: Guidelines
 description: Writing rules for language, secrets, site and README
-order: 2
 ---
 
 # Guidelines

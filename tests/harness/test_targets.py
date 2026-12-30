@@ -1,15 +1,15 @@
-"""Rule: harness-targets reports AGENTS.md targets, harness directories and orders."""
+"""Rule: harness-targets reports AGENTS.md targets, harness directories."""
 
 import json
 import subprocess
 from pathlib import Path
 
 
-def write_doc(path: Path, order: int) -> None:
-    """Write a harness document with an order value."""
+def write_doc(path: Path) -> None:
+    """Write a harness document."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        f"---\ntitle: Doc\ndescription: A topic\norder: {order}\n---\n\n# Doc\n",
+        "---\ntitle: Doc\ndescription: A topic\n---\n\n# Doc\n",
         encoding="utf-8",
     )
 
@@ -26,11 +26,11 @@ def run_targets(directory: Path) -> subprocess.CompletedProcess[str]:
 def test_targets_should_find_root_and_nested_agents(tmp_path: Path) -> None:
     """Rule: root and nested AGENTS.md files are reported with their harness data."""
     (tmp_path / "AGENTS.md").write_text("# Root\n", encoding="utf-8")
-    write_doc(tmp_path / "harness" / "one.md", 1)
-    write_doc(tmp_path / "harness" / "three.md", 3)
+    write_doc(tmp_path / "harness" / "one.md")
+    write_doc(tmp_path / "harness" / "three.md")
     (tmp_path / "apps" / "api").mkdir(parents=True)
     (tmp_path / "apps" / "api" / "AGENTS.md").write_text("# API\n", encoding="utf-8")
-    write_doc(tmp_path / "apps" / "api" / "harness" / "two.md", 2)
+    write_doc(tmp_path / "apps" / "api" / "harness" / "two.md")
     (tmp_path / "apps" / "web").mkdir(parents=True)
     (tmp_path / "apps" / "web" / "AGENTS.md").write_text("# Web\n", encoding="utf-8")
 
@@ -45,16 +45,13 @@ def test_targets_should_find_root_and_nested_agents(tmp_path: Path) -> None:
         "root": ".",
         "harness_dir": "harness",
         "harness_exists": True,
-        "next_order": 4,
     }
-    assert targets["apps/api"]["next_order"] == 3
     assert targets["apps/api"]["harness_exists"] is True
     assert targets["apps/web"] == {
         "agents_md": "apps/web/AGENTS.md",
         "root": "apps/web",
         "harness_dir": "apps/web/harness",
         "harness_exists": False,
-        "next_order": 1,
     }
 
 

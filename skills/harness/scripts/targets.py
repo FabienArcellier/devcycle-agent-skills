@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report every AGENTS.md, its harness directory and its next free order.
+"""Report every AGENTS.md, its harness directory.
 
 Usage:
     harness-targets [dir]
@@ -8,7 +8,6 @@ Usage:
 import argparse
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -27,31 +26,6 @@ EXCLUDED_DIRS = {
     "target",
 }
 
-ORDER_RE = re.compile(r"^order:\s*(\d+)\s*$", re.MULTILINE)
-
-
-def extract_orders(harness_dir: Path) -> list[int]:
-    """Read integer order values from harness document frontmatters."""
-    orders: list[int] = []
-    for path in sorted(harness_dir.glob("*.md")):
-        try:
-            text = path.read_text(encoding="utf-8")
-        except OSError:
-            continue
-        lines = text.splitlines()
-        if not lines or lines[0].strip() != "---":
-            continue
-        frontmatter_lines: list[str] = []
-        for line in lines[1:]:
-            if line.strip() == "---":
-                break
-            frontmatter_lines.append(line)
-        match = ORDER_RE.search("\n".join(frontmatter_lines))
-        if match:
-            orders.append(int(match.group(1)))
-    return orders
-
-
 def relative(path: Path, root: Path) -> str:
     """Return a posix relative path, or '.' for the root itself."""
     rel = path.relative_to(root).as_posix()
@@ -68,15 +42,12 @@ def discover_targets(root: Path) -> list[dict]:
         current_path = Path(current)
         harness_dir = current_path / "harness"
         harness_exists = harness_dir.is_dir()
-        orders = extract_orders(harness_dir) if harness_exists else []
-        next_order = max(orders) + 1 if orders else 1
         targets.append(
             {
                 "agents_md": relative(current_path / "AGENTS.md", root),
                 "root": relative(current_path, root),
                 "harness_dir": relative(harness_dir, root),
                 "harness_exists": harness_exists,
-                "next_order": next_order,
             }
         )
     targets.sort(key=lambda item: (item["root"] != ".", item["root"]))
@@ -85,7 +56,7 @@ def discover_targets(root: Path) -> list[dict]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Report every AGENTS.md, its harness directory and its next free order"
+        description="Report every AGENTS.md, its harness directory"
     )
     parser.add_argument("dir", nargs="?", default=".", help="directory to scan (default: .)")
     args = parser.parse_args(argv)

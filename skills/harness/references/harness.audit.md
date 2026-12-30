@@ -58,9 +58,9 @@ IF no rules at all are found in the harness documents, THEN the agent SHALL repo
 The agent SHALL verify the mechanical integrity of the harness:
 
 - `AGENTS.md` exists at the root, has the `<!-- AUTO-GENERATED -->` marker.
-- Every `harness/*.md` has valid frontmatter (`title`, `description` ≤ 100 chars, optional `order`).
+- Every `harness/*.md` has valid frontmatter (`title`, `description` ≤ 100 chars).
 - Every `harness/*.md` has a sommaire entry matching its frontmatter description.
-- The sommaire is sorted by `order` then alphabetically.
+- The sommaire is sorted by filename.
 - Every sommaire entry points to an existing file.
 
 IF the `harness-verify-agents` CLI is installed, THEN the agent SHALL run it instead:

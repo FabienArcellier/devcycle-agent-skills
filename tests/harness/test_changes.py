@@ -183,6 +183,7 @@ def test_outside_git_repository_should_fail(tmp_path: Path) -> None:
     result = subprocess.run(
         ["harness-changes"],
         cwd=tmp_path,
+        env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
         capture_output=True,
         text=True,
     )
@@ -190,3 +191,30 @@ def test_outside_git_repository_should_fail(tmp_path: Path) -> None:
     assert result.returncode == 1
     assert result.stdout == ""
     assert result.stderr.strip()
+
+
+def test_paths_should_be_root_relative_from_a_subdirectory(repo: Repo) -> None:
+    """Rule: a subdirectory run reports every file relative to the repository root."""
+    repo.write("top.txt", "new\n")
+    repo.write("sub/new.txt", "new\n")
+
+    result = subprocess.run(
+        ["harness-changes"],
+        cwd=repo.path / "sub",
+        env=repo.env,
+        capture_output=True,
+        text=True,
+    )
+
+    assert [item["path"] for item in parse(result)["files"]] == ["sub/new.txt", "top.txt"]
+
+
+def test_non_ascii_paths_should_not_be_quoted(repo: Repo) -> None:
+    """Rule: non-ASCII file names are reported as they exist on disk."""
+    repo.commit("é.txt", "one\n")
+    repo.write("é.txt", "two\n")
+    repo.write("à.txt", "new\n")
+
+    payload = parse(repo.changes())
+
+    assert {item["path"] for item in payload["files"]} == {"é.txt", "à.txt"}

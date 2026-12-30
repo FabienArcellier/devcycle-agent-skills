@@ -29,7 +29,7 @@ WHEN an argument is missing, the agent SHALL ask the user for it.
      --target-dir <target-dir>
    ```
 
-   The command reads and verifies the `.md` source, parses the YAML frontmatter, warns when `harness_library` is missing while continuing for valid Markdown, uses the H1 heading as title or falls back to the source file stem, keeps the markdown body intact, replaces the frontmatter with the schema in [agents.template.md](agents.template.md#frontmatter-schema), infers a one-line `description` of at most 100 characters, omits `order`, converts the title to kebab-case, appends a numeric suffix (`-1`, `-2`, ...) on a name conflict, creates a missing target directory and writes the file without overwriting.
+   The command reads and verifies the `.md` source, parses the YAML frontmatter, warns when `harness_library` is missing while continuing for valid Markdown, uses the H1 heading as title or falls back to the source file stem, keeps the markdown body intact, replaces the frontmatter with the schema in [agents.template.md](agents.template.md#frontmatter-schema), infers a one-line `description` of at most 100 characters, converts the title to kebab-case, appends a numeric suffix (`-1`, `-2`, ...) on a name conflict, creates a missing target directory and writes the file without overwriting.
 
    IF the command exits non-zero, THEN the agent SHALL report its stderr message and stop.
 

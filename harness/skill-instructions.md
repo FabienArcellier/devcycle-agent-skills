@@ -1,7 +1,6 @@
 ---
 title: Skill instructions
 description: How a skill carries an instruction, with a command, a script or EARS
-order: 7
 ---
 
 # Skill instructions

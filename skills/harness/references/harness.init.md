@@ -141,7 +141,7 @@ IF an `AGENTS.md` already exists at the target path, THEN the agent SHALL:
 
 ### 7. Draft harness documents with frontmatter
 
-The agent SHALL read [agent-writing.md](agent-writing.md) and [agents.template.md](agents.template.md) first. Each file SHALL start with the frontmatter defined in [Frontmatter schema](agents.template.md#frontmatter-schema): `title` and `description` required, `order` optional. The agent SHALL write the H1 heading (using `title`), then the content for the relevant pillar:
+The agent SHALL read [agent-writing.md](agent-writing.md) and [agents.template.md](agents.template.md) first. Each file SHALL start with the frontmatter defined in [Frontmatter schema](agents.template.md#frontmatter-schema): `title` and `description` required. The agent SHALL write the H1 heading (using `title`), then the content for the relevant pillar:
 
 - `harness/technology.md` — detected technology, tooling, build/test/lint commands
 - `harness/organization.md` — directory structure, module boundaries, entry points

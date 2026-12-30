@@ -1,7 +1,6 @@
 ---
 title: Organization
 description: Repository layout, what each directory holds and what gets published
-order: 1
 ---
 
 # Organization

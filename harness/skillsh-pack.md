@@ -1,7 +1,6 @@
 ---
 title: Skill packaging
 description: Skill packaging rules to apply before adding or changing a file under skills/
-order: 5
 ---
 
 # Skill packaging

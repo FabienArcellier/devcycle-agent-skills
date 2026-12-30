@@ -5,7 +5,7 @@ Checks performed:
   1. Every harness/*.md file has a sommaire entry in AGENTS.md
   2. Every sommaire entry has a corresponding harness/*.md file
   3. Descriptions in the sommaire match frontmatter descriptions
-  4. Entries are sorted correctly (by order, then alphabetically)
+  4. Entries are sorted by file name
   5. All required frontmatter fields are present (title, description)
   6. The AUTO-GENERATED marker is present
 
@@ -33,7 +33,7 @@ def parse_frontmatter(content: str) -> tuple[Optional[dict], Optional[str]]:
 
     Supports a limited subset of YAML: scalar key-value pairs only.
     This avoids a dependency on PyYAML since the harness frontmatter
-    schema only uses title (str), description (str), and order (int).
+    schema only uses title (str) and description (str).
 
     Returns (frontmatter_dict, error_message). On success, error is None.
     """
@@ -60,11 +60,6 @@ def parse_frontmatter(content: str) -> tuple[Optional[dict], Optional[str]]:
             # Strip surrounding quotes if present
             if len(value) >= 2 and value[0] in "\"'" and value[-1] == value[0]:
                 value = value[1:-1]
-            if key == "order":
-                try:
-                    value = int(value)
-                except ValueError:
-                    return None, f"order is not an integer: {value!r}"
             fm[key] = value
         else:
             return None, f"cannot parse frontmatter line: {stripped!r}"
@@ -85,18 +80,6 @@ class HarnessDoc:
     path: Path
     frontmatter: dict
     errors: list[str] = field(default_factory=list)
-
-    @property
-    def sort_key(self) -> tuple:
-        """Sort key: (has_order, order_value, filename).
-
-        Files with an explicit order come first (sorted by order),
-        then files without order (sorted alphabetically).
-        """
-        order = self.frontmatter.get("order")
-        if isinstance(order, int):
-            return (0, order, self.filename)
-        return (1, 0, self.filename)
 
     @property
     def description(self) -> str:
@@ -324,7 +307,7 @@ def verify(project_root: Path) -> tuple[list[str], list[str]]:
 
     # Check sorting order
     valid_docs = [d for d in docs if not d.errors]
-    expected_order = sorted(valid_docs, key=lambda d: d.sort_key)
+    expected_order = sorted(valid_docs, key=lambda d: d.filename)
     expected_filenames = [d.filename for d in expected_order]
     actual_filenames = [
         e.filename for e in entries if e.filename in docs_by_filename
@@ -373,7 +356,7 @@ def fix_sommaire(project_root: Path) -> list[str]:
             f"skipped harness/{doc.filename} (has frontmatter errors)"
         )
 
-    sorted_docs = sorted(valid_docs, key=lambda d: d.sort_key)
+    sorted_docs = sorted(valid_docs, key=lambda d: d.filename)
     new_entries = [
         f"- [harness/{d.filename}](harness/{d.filename}) - {d.description}"
         for d in sorted_docs

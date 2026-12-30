@@ -23,7 +23,7 @@ WHEN the scope is `current` and the session has no tool history yet (fresh promp
 
 - WHEN the agent edits a `harness/*.md` file, the agent SHALL read [agent-writing.md](agent-writing.md).
 - IF `AGENTS.md` does not exist at the project root, THEN the agent SHALL report it as a `HIGH` finding pointing to `/harness.init` and continue with skill and check proposals.
-- Session transcripts come from `opencode session export` (see step 1). IF the requested session cannot be read, THEN the agent SHALL use the current conversation and git history, and SHALL state in the report that the evidence is partial.
+- Session transcripts come from `opencode session export` (see step 1). IF `harness-sessions` exits 3 and no fallback of step 1 can read the requested session, THEN the agent SHALL use the current conversation and git history, and SHALL state in the report that the evidence is partial.
 
 ## Workflow
 
@@ -35,7 +35,9 @@ WHEN the agent starts the workflow, the agent SHALL run:
 harness-sessions <scope>
 ```
 
-The command selects the sessions matching the argument, creates a temporary directory and exports each session **without** `--sanitize`, printing a JSON object with the directory and one `<sessionID>.json` file per session. IF the command exits non-zero, THEN the agent SHALL report its stderr message and stop. The agent SHALL delete the temporary directory after the retro.
+The command selects the sessions matching the argument, creates a temporary directory and exports each session **without** `--sanitize`, printing a JSON object with the directory and one `<sessionID>.json` file per session. IF the command exits 3, THEN the `opencode` CLI is missing and the agent SHALL use the fallbacks below. IF the command exits with another non-zero code, THEN the agent SHALL report its stderr message and stop. The agent SHALL delete the temporary directory after the retro.
+
+The step is done only when the agent holds the selected `ses_...` ids and knows their time range.
 
 Without `--sanitize`, the export keeps commands, exit codes and touched files. `--sanitize` replaces every tool `input`, tool result and message body with `{"redacted": "…"}`, and redacts session titles and directory paths, so the evidence a retro works from disappears. The agent SHALL reach for `--sanitize` only when it must quote a body that may hold secrets, and SHALL NOT copy a secret into the report.
 
@@ -46,9 +48,9 @@ The export file holds `info` (`title`, `agent`, `model`, `cost`, `tokens`, `loca
 
 The agent SHALL read every user turn in full. In assistant turns, the agent SHALL read the text and tool names first and open a tool result only when a failure or a wrong turn depends on it. Long sessions are large, so the agent SHALL slice the export with `python`/`jq` rather than reading the whole file.
 
-IF the `opencode` CLI is unavailable, THEN the agent SHALL read `~/.local/share/opencode/storage/project/*.json`, match `worktree` to the project root, then list `~/.local/share/opencode/storage/session/<projectID>/ses_*.json`.
+WHILE `harness-sessions` exits 3, the agent SHALL read `~/.local/share/opencode/storage/project/*.json`, match `worktree` to the project root, then list `~/.local/share/opencode/storage/session/<projectID>/ses_*.json`.
 
-IF the live store is the opencode 2.x SQLite store, THEN the agent SHALL query `~/.local/share/opencode/opencode.db`, tables `session_v2` (`id`, `title`, `directory`, `project_id`) and `session_message` (`session_id`, `seq`, `type` = `user` / `assistant` / `system`, `data` JSON shaped like the export), read-only:
+IF `harness-sessions` exits 3 and the live store is the opencode 2.x SQLite store, THEN the agent SHALL query `~/.local/share/opencode/opencode.db`, tables `session_v2` (`id`, `title`, `directory`, `project_id`) and `session_message` (`session_id`, `seq`, `type` = `user` / `assistant` / `system`, `data` JSON shaped like the export), read-only:
 
 ```bash
 sqlite3 -readonly "$HOME/.local/share/opencode/opencode.db" "SELECT seq,type,data FROM session_message WHERE session_id='<id>' ORDER BY seq"

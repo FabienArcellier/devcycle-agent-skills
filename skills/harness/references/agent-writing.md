@@ -69,7 +69,7 @@ tokens.
 
 ## Harness mechanics
 
-- Frontmatter SHALL declare `title` and `description`; `order` is optional.
+- Frontmatter SHALL declare `title` and `description`.
 - The `description` is copied verbatim into the sommaire: the agent SHALL make it self-contained, one line, with no trailing period.
 - The agent SHALL use one topic per file and a lowercase hyphenated filename.
 - The agent SHALL link neighbouring documents relatively: `[molecule-tests.md](molecule-tests.md)` between harness documents.
@@ -78,10 +78,12 @@ tokens.
 
 ## Checklist
 
-- [ ] The topic is not already covered by another `harness/` file.
-- [ ] The `description` triggers reading through its leading word.
-- [ ] Steps carry a checkable completion criterion.
-- [ ] No rule duplicates another document or the environment.
-- [ ] Every modified line stays relevant; no-op sentences are deleted.
-- [ ] Relative links point to existing files.
-- [ ] `harness-verify-agents` passes without error.
+WHEN the agent finishes a harness document, the agent SHALL check each item:
+
+- [ ] The agent SHALL confirm that no other `harness/` file covers the topic.
+- [ ] The agent SHALL confirm that the leading word of the `description` triggers reading.
+- [ ] The agent SHALL give each step a checkable completion criterion.
+- [ ] The agent SHALL NOT duplicate a rule from another document or from the environment.
+- [ ] The agent SHALL keep every modified line relevant and SHALL delete no-op sentences.
+- [ ] The agent SHALL point every relative link to an existing file.
+- [ ] The agent SHALL run `harness-verify-agents` until it reports no error.

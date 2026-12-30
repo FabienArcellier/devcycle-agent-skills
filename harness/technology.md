@@ -1,7 +1,6 @@
 ---
 title: Technology
 description: Tooling and commands for setup, tests, git hooks, site preview and published skills
-order: 3
 ---
 
 # Technology

@@ -74,7 +74,7 @@ WHEN the user gives rules that only apply sometimes, the agent SHALL put them in
 
 ### 5. Draft harness documents with frontmatter
 
-The agent SHALL read [agents.template.md](agents.template.md) and fill the harness/ files. Each file SHALL start with the frontmatter defined in [agents.template.md](agents.template.md#frontmatter-schema): `title` and `description` required, `order` optional.
+The agent SHALL read [agents.template.md](agents.template.md) and fill the harness/ files. Each file SHALL start with the frontmatter defined in [agents.template.md](agents.template.md#frontmatter-schema): `title` and `description` required.
 
 The agent SHALL then write the H1 heading (using `title`) and the content:
 

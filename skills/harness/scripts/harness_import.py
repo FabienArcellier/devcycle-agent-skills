@@ -4,7 +4,7 @@ Import a `harness_library` exported file into a target project's `harness/`
 directory.
 
 The script reads the exported file, converts its Obsidian frontmatter to the
-harness frontmatter format (`title`, `description`, `order`), determines the best
+harness frontmatter format (`title`, `description`), determines the best
 filename, and writes the file without overwriting existing harness documents.
 
 The script creates the target directory when missing, refuses a source that is
@@ -44,7 +44,8 @@ def extract_title(body: str) -> str | None:
     """
     Extract the first level-1 heading of the markdown body.
     """
-    match = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
+    prose = re.sub(r"^(```|~~~).*?^\1", "", body, flags=re.MULTILINE | re.DOTALL)
+    match = re.search(r"^#\s+(.+)$", prose, re.MULTILINE)
     if match:
         return match.group(1).strip()
     return None

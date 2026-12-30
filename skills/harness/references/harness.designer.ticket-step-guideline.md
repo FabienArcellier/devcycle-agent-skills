@@ -91,7 +91,6 @@ The agent SHALL run `harness-targets <project-root>` and:
    - the existing `ticket-step-guideline.md`, if any — this becomes an update, and valid content is preserved.
 3. The agent SHALL read the guideline of the nearest ancestor harness, if any. The new document overrides it only where this scope differs; the agent SHALL NOT copy the ancestor.
 4. IF `[instructions]` give a custom output path, THEN the agent SHALL use it instead of the default `<target-harness>/ticket-step-guideline.md`.
-5. The agent SHALL use the next free `order` value reported by `harness-targets` after the existing frontmatters.
 
 ### 2. Detect candidate layers
 
@@ -114,7 +113,7 @@ The agent SHALL ask one question at a time, at most six, skip anything already c
 1. **Layers and order** — "I detected these layers: …. Is the dependency order correct, when may one step cross several layers, and are there horizontal prerequisites that cannot be sliced vertically?"
 2. **Language and tone** — "Which language should the step text use? (default: the language of the existing harness documents)"
 3. **Granularity** — "How many steps per ticket? (default: 1–3, chosen by complexity: simple 1, normal 2, complex 3)"
-4. **Per-layer rules and proofs** — "For each layer, what makes a good step, and which command proves it is done?" Accept a table, one row per layer.
+4. **Per-layer rules and proofs** — "For each layer, what makes a good step, and which command proves it is done?" The agent SHALL accept a table, one row per layer.
 5. **Mandatory work per ticket type** — "Does a ticket of a given type always require tests, harness docs, a migration, a changelog entry or a security review?"
 6. **Validation handoff** — "Does one step map to one development task, and who validates the work?" (default: one step = one development task, the user validates at the end)
 
@@ -128,7 +127,6 @@ The agent SHALL use [ticket-step-guideline.template.md](ticket-step-guideline.te
 ---
 title: Ticket Step Guideline
 description: Ticket steps — split rules, per-layer proofs and autonomy overrides
-order: <next free>
 ---
 ```
 
@@ -207,7 +205,7 @@ WHEN the user confirms, the agent SHALL write the file and run `harness-verify-a
 
 **Agent:**
 
-1. Runs `harness-targets`; the command lists `AGENTS.md` at the root and in `apps/api/` and `apps/web/`, with their harness directories and next free orders. The agent targets `apps/api` because the user named it, and reads the root guideline first since it applies to shared infrastructure.
+1. Runs `harness-targets`; the command lists `AGENTS.md` at the root and in `apps/api/` and `apps/web/`, with their harness directories. The agent targets `apps/api` because the user named it, and reads the root guideline first since it applies to shared infrastructure.
 2. Reads `apps/api/harness/organization.md` and `technology.md`.
 3. Detects two layers: `api/http/` (proof: `poetry run pytest tests/api/http`) and `api/domain/` (proof: `poetry run pytest tests/api/domain`); states that `domain` must exist before `http`, and that `apps/web` is out of scope.
 4. Asks the six questions; the user confirms the layers, chooses French for the step text, keeps the default 1–3 steps, and declares that any HTTP change requires a contract test.

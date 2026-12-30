@@ -38,7 +38,6 @@ The agent SHALL link to them instead of restating them:
 ---
 title: Ticket Step Guideline
 description: Ticket steps — split rules, per-layer proofs and autonomy overrides
-order: <next free>
 ---
 ```
 

@@ -6,16 +6,25 @@ Usage:
 
 Scopes: current (default), ses_<id>, last <n>, since <YYYY-MM-DD>.
 The script calls the opencode CLI and prints a JSON summary on stdout.
+Exit code 3 means the opencode CLI is missing; exit code 1 is any other error.
 """
 
 import argparse
 import datetime as dt
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+
+EXIT_NO_OPENCODE = 3
+
+
+class OpencodeMissing(RuntimeError):
+    """The opencode executable is not on PATH."""
 
 
 def opencode(args: list[str]) -> subprocess.CompletedProcess[str]:
@@ -27,7 +36,7 @@ def opencode(args: list[str]) -> subprocess.CompletedProcess[str]:
             text=True,
         )
     except FileNotFoundError as exc:
-        raise RuntimeError("opencode executable not found") from exc
+        raise OpencodeMissing("opencode executable not found") from exc
 
 
 def list_sessions() -> list[dict]:
@@ -110,8 +119,20 @@ def select_sessions(scope: str, sessions: list[dict]) -> tuple[str, list[dict]]:
 
 
 def export_sessions(selected: list[dict]) -> dict:
-    """Export each selected session to a new temporary directory."""
+    """Export each selected session to a new temporary directory.
+
+    A failure deletes the directory: it may already hold private transcripts.
+    """
     directory = Path(tempfile.mkdtemp(prefix="harness-sessions-"))
+    try:
+        return export_into(directory, selected)
+    except BaseException:
+        shutil.rmtree(directory, ignore_errors=True)
+        raise
+
+
+def export_into(directory: Path, selected: list[dict]) -> dict:
+    """Write one export file per selected session into directory."""
     exported: list[dict] = []
     for session in selected:
         session_id = str(session.get("id", "")).strip()
@@ -157,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
         payload["count"] = len(selected)
     except RuntimeError as exc:
         print(f"Error: {exc}", file=sys.stderr)
-        return 1
+        return EXIT_NO_OPENCODE if isinstance(exc, OpencodeMissing) else 1
 
     print(json.dumps(payload, indent=2))
     return 0

@@ -60,36 +60,36 @@ def is_base_branch(branch: str, base: str) -> bool:
 
 
 def parse_name_status(output: str) -> list[dict[str, str]]:
-    """Parse git diff --name-status output into file records."""
+    """Parse git diff --name-status -z output into file records."""
     files: list[dict[str, str]] = []
-    for line in output.splitlines():
-        if not line.strip():
+    fields = iter(output.split("\0"))
+    for raw_status in fields:
+        if not raw_status:
             continue
-        parts = line.split("\t")
-        raw_status = parts[0]
         status = raw_status[0]
-        if status in ("R", "C") and len(parts) >= 3:
-            files.append({"status": status, "path": parts[2], "old_path": parts[1]})
-        elif len(parts) >= 2:
-            files.append({"status": status, "path": parts[1]})
+        path = next(fields)
+        if status in ("R", "C"):
+            files.append({"status": status, "path": next(fields), "old_path": path})
+        else:
+            files.append({"status": status, "path": path})
     return files
 
 
 def untracked_files(cwd: Path) -> list[dict[str, str]]:
     """Return untracked files as records with status '?'."""
-    result = git(["ls-files", "--others", "--exclude-standard"], cwd)
+    result = git(["ls-files", "--others", "--exclude-standard", "-z"], cwd)
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or "cannot list untracked files")
     files: list[dict[str, str]] = []
-    for line in result.stdout.splitlines():
-        if line.strip():
+    for line in result.stdout.split("\0"):
+        if line:
             files.append({"status": "?", "path": line})
     return files
 
 
 def diff_files(cwd: Path, args: list[str]) -> list[dict[str, str]]:
     """Run git diff --name-status with args and return file records."""
-    result = git(["diff", "--name-status", "-M", *args], cwd)
+    result = git(["diff", "--name-status", "-M", "-z", *args], cwd)
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or f"git diff failed for {' '.join(args)}")
     return parse_name_status(result.stdout)
@@ -98,6 +98,8 @@ def diff_files(cwd: Path, args: list[str]) -> list[dict[str, str]]:
 def build_changes(cwd: Path, requested_scope: str | None) -> dict:
     """Collect base branch, scope and changed files for the requested scope."""
     ensure_repository(cwd)
+    # ls-files is relative to the current directory: list from the work tree root.
+    cwd = Path(git(["rev-parse", "--show-toplevel"], cwd).stdout.rstrip("\n"))
     branch = current_branch(cwd)
     base = resolve_base(cwd)
 

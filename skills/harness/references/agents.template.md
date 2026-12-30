@@ -10,7 +10,6 @@ Every `harness/*.md` file SHALL start with a YAML frontmatter (see [Frontmatter 
 ---
 title: <document title>          # Required. Used as the H1 inside the document.
 description: <one-line summary>  # Required. Used as the description in the AGENTS.md sommaire.
-order: <integer>                 # Optional. Sort order in the sommaire. Defaults to alphabetical by filename.
 ---
 ```
 
@@ -18,7 +17,7 @@ The `description` is a pointer copied verbatim into the sommaire: the agent SHAL
 
 ## AGENTS.md (sommaire)
 
-The sommaire is generated from the frontmatters. The agent SHALL regenerate it with `harness-verify-agents <project-root> --fix` and SHALL NEVER hand-edit the list. Each entry is one line, sorted by `order` then alphabetically by filename:
+The sommaire is generated from the frontmatters. The agent SHALL regenerate it with `harness-verify-agents <project-root> --fix` and SHALL NEVER hand-edit the list. Each entry is one line, sorted by filename:
 
 ```
 - [harness/<filename>](harness/<filename>) - <frontmatter.description>
@@ -61,7 +60,6 @@ Each file SHALL start with frontmatter, then the H1 heading (using the `title`),
 ---
 title: Technology
 description: Technology stack, tooling, build/test/lint commands
-order: 1
 ---
 
 # Technology
@@ -109,7 +107,6 @@ How an AI agent boots the app, runs the CI, and tests the application autonomous
 ---
 title: Organization
 description: Repository organization, directory structure, module boundaries
-order: 2
 ---
 
 # Organization
@@ -128,7 +125,6 @@ Key locations: entry points, config files, schema definitions.
 ---
 title: Guidelines
 description: Architecture rules, design charter, rules by namespace
-order: 3
 ---
 
 # Guidelines
@@ -149,7 +145,6 @@ The agent skills available in this project and where they are documented. WHEN a
 ---
 title: Hard Limits
 description: Hard limits enforced in the project
-order: 4
 ---
 
 # Hard Limits
@@ -167,12 +162,11 @@ The agent SHALL include only limits the team actually enforces and cannot be inf
 ---
 title: Security
 description: Security rules
-order: 5
 ---
 
 # Security
 
-- Never commit secrets or credentials
+- The agent SHALL NOT commit secrets or credentials
 - [other universal project-specific rule]
 ```
 

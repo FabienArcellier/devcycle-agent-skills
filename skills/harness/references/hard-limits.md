@@ -22,6 +22,8 @@ The command reports the config files present, every statically readable limit wi
 
 WHEN `harness-scan` lists an entry in `manual_reads`, the agent SHALL read that file and extract only the listed keys that are explicitly set.
 
+WHEN `harness-scan` lists an entry in `unreadable`, the agent SHALL report the file and its reason to the user.
+
 ## What to do with detected limits
 
 1. The agent SHALL extract only values that are explicitly set in config files and SHALL NOT guess defaults.

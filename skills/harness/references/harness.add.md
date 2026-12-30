@@ -52,11 +52,10 @@ The agent SHALL run:
 harness-targets <project-root>
 ```
 
-The command reports the existing `AGENTS.md`, its `harness/` directory and the next free `order` value. The agent SHALL read all existing `harness/*.md` files (if any) to:
+The command reports the existing `AGENTS.md`, and its `harness/` directory. The agent SHALL read all existing `harness/*.md` files (if any) to:
 
 - avoid duplicating content that is already documented;
 - determine whether this should be a new file or an update to an existing one;
-- use the next free `order` value reported by the command, or leave `order` unset to fall back to alphabetical sorting;
 - match the tone and structure of existing documents.
 
 IF the topic overlaps significantly with an existing file, THEN the agent SHALL propose updating that file instead of creating a new one. The agent SHALL create a new file only when the topic is distinct enough to warrant its own document.
@@ -121,7 +120,6 @@ The agent SHALL write the file with a frontmatter, followed by the H1 heading (u
 ---
 title: <Topic>
 description: <one-line summary for the sommaire>
-order: <integer, optional>
 ---
 
 # <Topic>
@@ -168,7 +166,7 @@ WHEN the user confirms, the agent SHALL write the file and run `harness-verify-a
 **Agent:**
 
 1. Reads existing `harness/*.md` files — finds `technology.md`, `organization.md`, `guidelines.md`. No error-handling document exists yet.
-2. Runs `harness-targets` and reads the next free `order` value.
+2. Runs `harness-targets` and locates `AGENTS.md` and its `harness/` directory.
 3. Searches the codebase for error handling patterns:
    - `grep` for `try/except`, `raise`, `HTTPException` in `src/api/`
    - Reads 8 representative API handler files
@@ -179,7 +177,6 @@ WHEN the user confirms, the agent SHALL write the file and run `harness-verify-a
 ---
 title: Error Handling
 description: Error handling conventions, exception hierarchy, and response format
-order: 6
 ---
 
 # Error Handling

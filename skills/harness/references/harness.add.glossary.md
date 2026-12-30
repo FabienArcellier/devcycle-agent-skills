@@ -111,8 +111,8 @@ WHEN the agent starts the workflow, the agent SHALL run:
 harness-targets <project-root>
 ```
 
-The command reports every `AGENTS.md`, its `harness/` directory and the next
-free `order` value. The agent SHALL use the reported target (project root, or
+The command reports every `AGENTS.md`, and its `harness/`
+directory. The agent SHALL use the reported target (project root, or
 the sub-folder if the user asked for a sub-project), where `<harness>` is the
 `harness/` directory next to that `AGENTS.md`.
 
@@ -120,7 +120,6 @@ The agent SHALL read the existing `harness/*.md` files so the glossary:
 
 - does not duplicate `guidelines.md` (rules) or `organization.md` (paths)
 - matches the tone of the other documents
-- uses the next free `order` value reported by the command
 
 IF `[instructions]` give a custom output path, THEN the agent SHALL use it instead of the default `<harness>/glossary.md`. WHEN the user scopes the glossary to one domain, the agent SHALL prefer `glossary.<topic>.md` (e.g. `glossary.safety.md`) so several domain glossaries can coexist.
 
@@ -167,7 +166,6 @@ the entries in mental-model order:
 ---
 title: Glossary
 description: Key concepts and behavioural formulas extracted from the source
-order: 6
 ---
 
 # Glossary
@@ -241,7 +239,7 @@ WHEN the user confirms, the agent SHALL write the file and run `harness-verify-a
 
 **Agent:**
 
-1. Runs `harness-targets`, locates `AGENTS.md` at the root, reads `harness/technology.md`, `organization.md`, `guidelines.md`, `security.md`, `molecule-tests.md` and takes the next free `order`.
+1. Runs `harness-targets`, locates `AGENTS.md` at the root, reads `harness/technology.md`, `organization.md`, `guidelines.md`, `security.md`, `molecule-tests.md`.
 2. Reads 20 representative source files across `applications/` and `bin/`.
 3. Collects 13 concepts, keeps the 10 most relevant, presents them with the 3 left out, and asks the user which to remove or add.
 4. Drafts the mental model, then `harness/glossary.md`:
@@ -250,7 +248,6 @@ WHEN the user confirms, the agent SHALL write the file and run `harness-verify-a
 ---
 title: Glossary
 description: Key concepts and behavioural formulas extracted from the source
-order: 6
 ---
 
 # Glossary

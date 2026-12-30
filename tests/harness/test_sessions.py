@@ -148,14 +148,14 @@ def test_since_scope_should_export_sessions_since_date(fake: tuple[Path, Path]) 
     ]
 
 
-def test_missing_opencode_should_exit_one(tmp_path: Path) -> None:
-    """Rule: a missing opencode executable makes the command exit 1."""
+def test_missing_opencode_should_exit_three(tmp_path: Path) -> None:
+    """Rule: a missing opencode executable exits 3, which leads to the fallbacks."""
     bin_dir = tmp_path / "empty-bin"
     bin_dir.mkdir()
 
     result = run_sessions(bin_dir, "last", "1")
 
-    assert result.returncode == 1
+    assert result.returncode == 3
     assert result.stdout == ""
     assert "opencode" in result.stderr
 
@@ -176,3 +176,30 @@ def test_failing_opencode_should_exit_one(tmp_path: Path) -> None:
     assert result.returncode == 1
     assert result.stdout == ""
     assert "boom" in result.stderr
+
+
+def test_failed_export_should_delete_the_temporary_directory(tmp_path: Path) -> None:
+    """Rule: a failed export leaves no transcript behind."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    script = bin_dir / "opencode"
+    script.write_text(
+        f"#!{sys.executable}\n"
+        "import json, sys\n"
+        "if sys.argv[2] == 'list':\n"
+        f"    print({json.dumps(json.dumps(SESSIONS))})\n"
+        "elif sys.argv[3] == 'ses_ccc':\n"
+        "    print('{}')\n"
+        "else:\n"
+        "    sys.exit('boom')\n",
+        encoding="utf-8",
+    )
+    script.chmod(0o755)
+    temp = tmp_path / "tmp"
+    temp.mkdir()
+
+    result = run_sessions(bin_dir, "last", "2", extra_env={"TMPDIR": str(temp)})
+
+    assert result.returncode == 1
+    assert "boom" in result.stderr
+    assert list(temp.iterdir()) == []

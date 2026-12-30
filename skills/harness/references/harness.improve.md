@@ -197,7 +197,7 @@ The agent SHALL ask the user:
 WHEN the user selects proposals, the agent SHALL apply each selected proposal by type:
 
 1. **new-guideline / update-existing** — the agent SHALL edit the target `harness/*.md` file using the `edit` tool, SHALL follow [agent-writing.md](agent-writing.md) and the document shape in [agents.template.md](agents.template.md), and SHALL match the existing document's style.
-2. **new-file** — the agent SHALL create a new `harness/*.md` file with a frontmatter, following the same structure as existing files, with a kebab-case filename and an appropriate `order` value. See [harness.add.md](harness.add.md) for the file creation workflow.
+2. **new-file** — the agent SHALL create a new `harness/*.md` file with a frontmatter, following the same structure as existing files, with a kebab-case filename. See [harness.add.md](harness.add.md) for the file creation workflow.
 3. **organization** — the agent SHALL update the directory tree and descriptions in `harness/organization.md`.
 4. **technology** — the agent SHALL update tooling, dependencies, and commands in `harness/technology.md`.
 5. **security** — the agent SHALL update `harness/security.md`.

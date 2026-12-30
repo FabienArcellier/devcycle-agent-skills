@@ -4,6 +4,8 @@ import json
 import subprocess
 from pathlib import Path
 
+import pytest
+
 
 def run_scan(directory: Path) -> subprocess.CompletedProcess[str]:
     """Run the installed harness-scan command on directory."""
@@ -143,3 +145,79 @@ def test_scan_missing_directory_should_exit_one(tmp_path: Path) -> None:
     assert result.returncode == 1
     assert result.stdout == ""
     assert result.stderr.strip()
+
+
+def test_scan_should_omit_severity_only_eslint_rules(tmp_path: Path) -> None:
+    """Rule: an ESLint rule with a severity and no option sets no limit."""
+    rules = {
+        "complexity": 2,
+        "max-lines": "error",
+        "max-lines-per-function": ["warn"],
+        "max-len": ["error", {"tabWidth": 4}],
+    }
+    (tmp_path / ".eslintrc.json").write_text(json.dumps({"rules": rules}), encoding="utf-8")
+
+    result = run_scan(tmp_path)
+
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["limits"] == []
+
+
+def test_scan_should_report_unparsable_eslintrc_for_manual_read(tmp_path: Path) -> None:
+    """Rule: an ESLint JSON config with comments is left to the agent to read."""
+    (tmp_path / ".eslintrc.json").write_text('{\n // note\n "rules": {}\n}\n', encoding="utf-8")
+
+    result = run_scan(tmp_path)
+
+    assert result.returncode == 0, result.stderr
+    manual = json.loads(result.stdout)["manual_reads"]
+    assert [item["file"] for item in manual] == [".eslintrc.json"]
+
+
+@pytest.mark.parametrize(
+    ("name", "content", "key", "value"),
+    [
+        ("ruff.toml", "line-length = 90\n", "line-length", 90),
+        ("tox.ini", "[flake8]\nmax-line-length = 91\n", "max-line-length", 91),
+        (".prettierrc", "printWidth: 92\n", "printWidth", 92),
+        (".eslintrc.json", '{"rules": {"max-len": ["error", 93]}}', "rules.max-len", 93),
+    ],
+)
+def test_scan_should_read_limit_from_file(
+    tmp_path: Path, name: str, content: str, key: str, value: int
+) -> None:
+    """Rule: each remaining config format yields its configured limit."""
+    (tmp_path / name).write_text(content, encoding="utf-8")
+
+    result = run_scan(tmp_path)
+
+    assert result.returncode == 0, result.stderr
+    records = [(item["key"], item["value"]) for item in json.loads(result.stdout)["limits"]]
+    assert records == [(key, value)]
+
+
+@pytest.mark.parametrize(
+    ("name", "content"),
+    [
+        ("pyproject.toml", b"[tool\n"),
+        ("package.json", b"{"),
+        ("setup.cfg", b"max-line-length = 1\n"),
+        ("ruff.toml", b"[lint\n"),
+        (".prettierrc.json", b"{"),
+        (".editorconfig", b"\xff\xfe"),
+        (".eslintrc.json", b"\xff\xfe"),
+    ],
+)
+def test_scan_should_list_unreadable_config_and_continue(
+    tmp_path: Path, name: str, content: bytes
+) -> None:
+    """Rule: a broken config file is listed and the other files are still read."""
+    (tmp_path / name).write_bytes(content)
+    (tmp_path / "tox.ini").write_text("[flake8]\nmax-line-length = 91\n", encoding="utf-8")
+
+    result = run_scan(tmp_path)
+
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert [item["file"] for item in payload["unreadable"]] == [name]
+    assert [item["value"] for item in payload["limits"]] == [91]

@@ -125,7 +125,7 @@ The agent SHALL then capture guidelines that are **implicit** — not enforced b
 - **Behavioral rules** — always/never rules (never commit secrets, always read before editing, always prefer editing over creating)
 - **Security rules** — secrets handling, allowed registries, dependency pinning
 
-WHEN the agent runs in an interactive session and the user has not specified these rules, the agent SHALL ask at most 3-5 concise questions (see [references/harness.interview.md](harness.interview.md) for suggested questions).
+WHEN the agent runs in an interactive session and the user has not specified these rules, the agent SHALL ask at most 3-5 concise questions.
 
 The agent SHALL NOT wait indefinitely; IF a question is unanswered, THEN the agent SHALL proceed with the default.
 

@@ -4,7 +4,7 @@ depends: []
 flags:
   researched: true
   planned: true
-  implemented: false
+  implemented: true
   reviewed: false
   done: false
 ---
@@ -34,31 +34,31 @@ Remove five obsolete commands from the harness skill, with everything that only 
 
 ### Todo
 
-- [ ] Delete the five wrappers in `skills/harness/commands/` and their five references in `skills/harness/references/`
+- [x] Delete the five wrappers in `skills/harness/commands/` and their five references in `skills/harness/references/`
 
 `ls skills/harness/commands` lists only `harness.add.md`, `harness.audit.md`, `harness.improve.md`, `harness.init.md`, `harness.retro.md`.
 
-- [ ] Delete `skills/harness/references/ticket-step-guideline.template.md`, used only by the designer command
+- [x] Delete `skills/harness/references/ticket-step-guideline.template.md`, used only by the designer command
 
 `ls skills/harness/references` lists only `agent-writing.md`, `agents.template.md`, `hard-limits.md` and the five `harness.*.md` files that match the remaining wrappers.
 
-- [ ] Delete `skills/harness/scripts/harness_import.py`, `tests/harness/test_harness_import.py` and the `harness-import` entry in `skills/harness/pyproject.toml`, then run `uv sync`
+- [x] Delete `skills/harness/scripts/harness_import.py`, `tests/harness/test_harness_import.py` and the `harness-import` entry in `skills/harness/pyproject.toml`, then run `uv sync`
 
 `ls .venv/bin/harness-*` lists five executables, without `harness-import`. Keep the `click` dependency: `scripts/verify_agents.py` imports it.
 
-- [ ] Remove the five commands from `skills/harness/SKILL.md`: frontmatter description, structure tree, command table, `WHEN` rules and References list
+- [x] Remove the five commands from `skills/harness/SKILL.md`: frontmatter description, structure tree, command table, `WHEN` rules and References list
 
 `grep -niE "glossary|step.guideline|interview|compress|harness\.import" skills/harness/SKILL.md` returns no match. The tree still closes with `└──` on its last entry, `security.md`. The five other `/harness.*` commands stay in the description and the table.
 
-- [ ] Remove the `harness.interview.md` link in `skills/harness/references/harness.init.md` (line 128)
+- [x] Remove the `harness.interview.md` link in `skills/harness/references/harness.init.md` (line 128)
 
 The sentence ends at "the agent SHALL ask at most 3-5 concise questions."
 
-- [ ] Remove `harness-import` and `harness_library` from `skills/harness/INSTALL.md` (CLI helpers intro and executable list)
+- [x] Remove `harness-import` and `harness_library` from `skills/harness/INSTALL.md` (CLI helpers intro and executable list)
 
 The list names the five remaining executables.
 
-- [ ] Verify that no leftover reference remains and that the suite is green
+- [x] Verify that no leftover reference remains and that the suite is green
 
 `uv run pytest` passes, and this command returns no match:
 `git grep -nE "harness\.(interview|add\.glossary|designer|audit\.compress|import)|harness[-_]import|harness_library|ticket-step-guideline" -- . ':!backlog'`
@@ -93,6 +93,8 @@ The list names the five remaining executables.
 - Use `git grep`, not `grep -r`, for the leftover check: ignored `__pycache__/*.pyc` files still contain the old names.
 - `skills/harness/uv.lock` holds no entry point, so it stays unchanged.
 - The suite had 64 passing tests before the change; `test_harness_import.py` holds 7 of them.
+- After the change, `uv run pytest tests/checks` passes 16 tests, `uv run pytest tests/harness` passes 41 tests and `uv run pytest` passes 57 tests.
+- `git grep` leftover check returns no match, `.venv/bin/harness-*` lists five executables and `SKILL.md` has no match for the removed command keywords.
 
 ## Research
 

@@ -2,11 +2,9 @@
 name: harness
 description: >
   Harness engineering for a repository: AGENTS.md, CLAUDE.md, agent manifest,
-  harness/ docs, glossary, ticket step guideline. Commands: /harness.init,
-  /harness.interview, /harness.add, /harness.add.glossary,
-  /harness.designer.ticket-step-guideline, /harness.improve, /harness.retro,
-  /harness.audit, /harness.audit.compress, /harness.import. Use /harness.retro
-  to review past agent sessions and improve the harness or the project's skills.
+  harness/ docs. Commands: /harness.init, /harness.add, /harness.improve,
+  /harness.retro, /harness.audit. Use /harness.retro to review past agent
+  sessions and improve the harness or the project's skills.
 ---
 
 # harness
@@ -60,9 +58,7 @@ project-root/
     ├── organization.md          ← directory structure, module boundaries
     ├── guidelines.md            ← architecture rules, design charter, rules by namespace, Skills
     ├── hard-limits.md           ← hard limits enforced in the project
-    ├── security.md              ← security rules
-    ├── glossary.md              ← mental model + key concepts and behavioural formulas from the source
-    └── ticket-step-guideline.md ← optional per-harness override for splitting tickets into steps and validating layers
+    └── security.md              ← security rules
 ```
 
 Not every file must exist. The agent SHALL create only files that have useful content and SHALL merge two small topics into one file. WHEN the project has task-specific instructions (integration tests, migrations, deployment), the agent SHALL put them in `harness/`.
@@ -72,22 +68,14 @@ Not every file must exist. The agent SHALL create only files that have useful co
 | Command | Purpose | Reference |
 |---------|---------|-----------|
 | `/harness.init` | Generate or update AGENTS.md directly from the user's prompt and repo configs | [references/harness.init.md](references/harness.init.md) |
-| `/harness.interview` | Interview the user step-by-step to discover what belongs in AGENTS.md | [references/harness.interview.md](references/harness.interview.md) |
 | `/harness.add <description>` | Add a single harness document by analyzing the codebase from the user's description | [references/harness.add.md](references/harness.add.md) |
-| `/harness.add.glossary [instructions]` | Extract a domain mental model plus a glossary of key concepts and behavioural formulas from the source code | [references/harness.add.glossary.md](references/harness.add.glossary.md) |
-| `/harness.designer.ticket-step-guideline [instructions]` | Design the ticket step guideline for one harness scope: layer split rules, proofs, language, granularity and validation handoff | [references/harness.designer.ticket-step-guideline.md](references/harness.designer.ticket-step-guideline.md) |
 | `/harness.improve [scope]` | Scan code changes and session context, propose harness improvements | [references/harness.improve.md](references/harness.improve.md) |
 | `/harness.retro [scope]` | Review past agent sessions and propose harness, skill or check improvements | [references/harness.retro.md](references/harness.retro.md) |
 | `/harness.audit [scope]` | Audit the project against its harness guidelines, report a compliance score and improvement plans | [references/harness.audit.md](references/harness.audit.md) |
-| `/harness.audit.compress [scope]` | Review the harness to identify inferable standards and lighten its context footprint (read-only) | [references/harness.audit.compress.md](references/harness.audit.compress.md) |
-| `/harness.import` | Import a `harness_library` exported file into the project's `harness/` directory | [references/harness.import.md](references/harness.import.md) |
 
-WHEN the user has not provided enough detail and seems unsure what should go in the manifest, the agent SHALL use `/harness.interview`.
 WHEN the manifest already exists and the user wants to document a specific topic, the agent SHALL use `/harness.add` and SHALL NOT regenerate the whole manifest.
 WHEN the user has made code changes and wants to discover what needs documenting, the agent SHALL use `/harness.improve`, which starts from the git diff and the current session context rather than only from a user description.
 WHEN a session cost unexpected effort and the user wants to know which part of the environment caused it, the agent SHALL use `/harness.retro`, which reads session transcripts and proposes fixes across the harness, the skills and the checks.
-WHEN the user wants a teaching document with the domain's mental model, its key concepts and its behavioural formulas, the agent SHALL use `/harness.add.glossary` to write `harness/glossary.md` or `harness/glossary.<topic>.md`.
-WHEN a harness scope has several major layers and the ticket-splitting command (for example `/devticket.steps`, if the `devticket` skill is installed) needs a scoped split and validation policy, the agent SHALL use `/harness.designer.ticket-step-guideline`; in a monorepo, the agent SHALL run it once per `AGENTS.md` / `harness/` pair that needs its own rules.
 
 ## Workflow Overview
 
@@ -97,7 +85,6 @@ The full ordered workflow — discovery, draft, sommaire, confirmation, write, v
 
 - **[references/agents.template.md](references/agents.template.md)** - Output template, frontmatter schema and Agent capabilities block
 - **[references/agent-writing.md](references/agent-writing.md)** - Writing levers for harness documents and the AGENTS.md sommaire
-- **[references/ticket-step-guideline.template.md](references/ticket-step-guideline.template.md)** - Generic per-harness model instantiated by `/harness.designer.ticket-step-guideline`
 - **[references/hard-limits.md](references/hard-limits.md)** - How to detect hard limits from config files and resolve conflicts
 
 ## Examples

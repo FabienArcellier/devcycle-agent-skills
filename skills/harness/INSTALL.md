@@ -3,8 +3,8 @@
 The harness skill has two parts, installed independently:
 
 1. the **CLI helpers** that script the mechanical steps (AGENTS.md sommaire
-   verification and regeneration, `harness_library` import, change scope,
-   session export, config scan and target discovery);
+   verification and regeneration, change scope, session export, config scan
+   and target discovery);
 2. the **command wrappers** in `commands/` that expose `/harness.*` in your agent.
 
 ## 1. CLI helpers
@@ -26,9 +26,6 @@ Both install the same executables:
 - `harness-verify-agents [PROJECT_ROOT] [--fix] [--quiet]` - verify the
   AGENTS.md sommaire against the `harness/*.md` frontmatters; `--fix`
   regenerates the sommaire and then verifies it
-- `harness-import --source <file> --target-dir <harness-dir> [--dry-run]` -
-  import an exported `harness_library` file into a project's `harness/`
-  directory; the source must be a `.md` file
 - `harness-changes [scope]` - report the base branch, the scope and the changed
   files with status as JSON; `scope` is `branch`, `session` or `<ref>..<ref>`
 - `harness-sessions [scope]` - select sessions and export them to a temporary

@@ -10,7 +10,6 @@ dependencies = [
 
 [project.scripts]
 harness-verify-agents = "scripts.verify_agents:main"
-harness-import = "scripts.harness_import:main"
 harness-changes = "scripts.changes:main"
 harness-sessions = "scripts.sessions:main"
 harness-scan = "scripts.scan:main"

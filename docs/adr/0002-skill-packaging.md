@@ -106,3 +106,4 @@ the repository:
 | Decision | Relay |
 |----------|-------|
 | adr-0002-01 to adr-0002-08 | [harness/skillsh-pack.md](../../harness/skillsh-pack.md) |
+| adr-0002-02 | [test_skill_metadata_should_follow_the_agent_skills_specification.py](../../tests/checks/test_skill_metadata_should_follow_the_agent_skills_specification.py) |

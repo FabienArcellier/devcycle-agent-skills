@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).parent.parent / "scripts" / "check_infos_erase.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "check_infos_erase.py"
 
 
 class Repo:

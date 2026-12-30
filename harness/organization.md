@@ -12,5 +12,5 @@ description: Repository layout, what each directory holds and what gets publishe
 | `docs/adr/` | Architecture Decision Records | repository only |
 | `harness/` | rules for agents working in this repository | repository only |
 | `scripts/` | maintenance commands, Python standard library only | repository only |
-| `tests/` | pytest tests of `scripts/` and the skill CLIs (`tests/harness/`) | repository only |
+| `tests/` | check tests in `tests/checks/`, including the tests of `scripts/`, and skill CLI tests in `tests/harness/` | repository only |
 | `backlog/` | devtask tasks and research reports | repository only |

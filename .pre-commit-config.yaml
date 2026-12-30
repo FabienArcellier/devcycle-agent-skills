@@ -16,3 +16,10 @@ repos:
         entry: uv run --locked python scripts/check_infos_erase.py
         language: system
         stages: [commit-msg]
+      - id: check-tests
+        name: Check tests
+        entry: uv run --locked pytest tests/checks
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]

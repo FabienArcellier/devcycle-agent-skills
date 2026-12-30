@@ -29,7 +29,7 @@ Three pillars:
 
 ## Writing harness documents
 
-WHEN the agent creates a harness document or modifies an existing one, the agent SHALL read [references/agent-writing.md](references/agent-writing.md). That reference covers context pointers, the two loads, the information hierarchy, checkable completion criteria, leading words and pruning.
+WHEN the agent creates a harness document or modifies an existing one, the agent SHALL read [references/agent-writing.md](references/agent-writing.md). That reference covers instructions in EARS, pruning, checkable completion criteria and descriptions.
 
 Frontmatter is the single source of truth for the sommaire:
 

@@ -2,6 +2,10 @@
 
 A series of agent skills that manage the development cycle.
 
+These skills aim to implement an SDLC approach whose only mandatory dependency is a git repository. They can be used without any infrastructure, following the everything-as-code principle.
+
+> **Experimental:** this repository exists for educational purposes. It is provided as is and may change according to my own needs. I do not recommend reusing it.
+
 No skill is published yet.
 
 Site: <https://fabienarcellier.github.io/devcycle-agent-skills/>

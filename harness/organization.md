@@ -8,7 +8,7 @@ order: 1
 
 | Path | Holds | Published |
 |------|-------|-----------|
-| `skills/<name>/` | one distributed skill, `SKILL.md` at its root (none yet) | through the `skills` CLI |
+| `skills/<name>/` | one distributed skill, `SKILL.md` at its root (`harness`) | through the `skills` CLI |
 | `site/` | static GitHub Pages site, no build step | on the public website |
 | `docs/adr/` | Architecture Decision Records | repository only |
 | `harness/` | rules for agents working in this repository | repository only |

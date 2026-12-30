@@ -4,7 +4,7 @@ depends: []
 flags:
   researched: true
   planned: true
-  implemented: false
+  implemented: true
   reviewed: false
   done: false
 ---
@@ -31,23 +31,23 @@ Migrate the existing `harness` skill into `skills/harness/`. It is the first ski
 
 ### Todo
 
-- [ ] Copy `<source-skill>` into `skills/harness/`, without virtual environments, caches and `install_on_project.sh`
+- [x] Copy `<source-skill>` into `skills/harness/`, without virtual environments, caches and `install_on_project.sh`
 
 `npx skills add . --list` shows `harness`. `find skills/harness -name '.venv' -o -name '*cache*' -o -name '*.pyc' -o -name install_on_project.sh -o -type l` returns nothing. If the user has not given `<source-skill>`, ask for it before this step.
 
-- [ ] Replace personal paths and layout-dependent paths with `/path/to/...` placeholders or the `harness-verify-agents` and `harness-import` commands
+- [x] Replace personal paths and layout-dependent paths with `/path/to/...` placeholders or the `harness-verify-agents` and `harness-import` commands
 
 `rg -n --hidden '/home/|/Users/' skills/harness` and `rg -n '(verify_agents|harness_import)\.py' skills/harness/references` return nothing. Where `harness.retro.md` gives a fallback for a missing CLI, it points to `INSTALL.md`. A read of the "Skills" bullet in `harness.retro.md` step 2 finds no source repository layout.
 
-- [ ] Translate the French text of the command wrappers, `scripts/harness_import.py` and the Gemini example of `INSTALL.md` into English
+- [x] Translate the French text of the command wrappers, `scripts/harness_import.py` and the Gemini example of `INSTALL.md` into English
 
 `rg -n '[àâçéèêëîïôùûœÀÉÈÊ]|du skill|Erreur|Avertissement' skills/harness` returns only the `Périmètre` / `Preuve` line of `harness.designer.ticket-step-guideline.md`. A read of `scripts/harness_import.py` finds English only and no logic change. The description of `harness.interview.md` matches the purpose that `SKILL.md` gives for `/harness.interview`.
 
-- [ ] Remove `agent: small-model` from `skills/harness/commands/harness.interview.md`
+- [x] Remove `agent: small-model` from `skills/harness/commands/harness.interview.md`
 
 `rg -n '^agent:' skills/harness/commands` returns nothing.
 
-- [ ] Make each mention of an unpublished skill optional or remove it
+- [x] Make each mention of an unpublished skill optional or remove it
 
 Review every match of `rg -ni 'devticket|devtask|pkm|opencode' skills/harness`. Done when each match falls in one of these cases:
 
@@ -57,15 +57,15 @@ Review every match of `rg -ni 'devticket|devtask|pkm|opencode' skills/harness`. 
 
 No link targets a file of an unpublished skill. `INSTALL.md` no longer cites the `opencode` skill. The "Opencode skills" heading becomes "Skills" in `agents.template.md`, `harness.init.md` and `SKILL.md`.
 
-- [ ] Announce the skill in `README.md`, `site/index.html` and `harness/organization.md`
+- [x] Announce the skill in `README.md`, `site/index.html` and `harness/organization.md`
 
 `rg -n 'No skill is published|none yet' README.md site harness` returns nothing. `README.md` and `site/index.html` name `harness` and hold the same install command. `README.md` links to `skills/harness/INSTALL.md` for the CLI.
 
-- [ ] Run every Test Plan entry
+- [x] Run every Test Plan entry
 
 Each runner gives the result its scenario states, and `git status --porcelain --ignored skills/harness` lists no `!!` entry.
 
-- [ ] Commit with a message that names the skill and not its origin
+- [x] Commit with a message that names the skill and not its origin
 
 A read of `git log -1` and of `git diff HEAD~1` finds no origin location.
 
@@ -106,6 +106,10 @@ The CLI runners use `export UV_PROJECT_ENVIRONMENT=$(mktemp -d)/venv PYTHONDONTW
 - `install_on_project.sh` is dropped: `npx skills add` replaces it, and `INSTALL.md` states that there is no installer script.
 - The skill's own `.gitignore` hides `.venv` and caches from `git status`. Use `find` or `--ignored` to detect them.
 - ADR 0002 cites the `Install` heading of `README.md` and the layout table of `harness/organization.md`: keep both.
+- `npx skills add . --list` lists only `harness`.
+- CLI smoke checks passed with `UV_PROJECT_ENVIRONMENT` in a temporary directory and `PYTHONDONTWRITEBYTECODE=1`: verify exited 0; import wrote `title`, `description` and `order`; a missing target printed `Error: target directory not found` on stderr and exited 1.
+- `git status --porcelain --ignored skills/harness` lists no ignored entry; the skill's `.gitignore` still covers `.venv`, caches and bytecode.
+- No file records the source location or its surrounding layout.
 
 ## Research
 

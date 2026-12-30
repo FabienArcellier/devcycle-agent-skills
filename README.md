@@ -6,7 +6,7 @@ These skills aim to implement an SDLC approach whose only mandatory dependency i
 
 > **Experimental:** this repository exists for educational purposes. It is provided as is and may change according to my own needs. I do not recommend reusing it.
 
-No skill is published yet.
+Published skill: [`harness`](skills/harness/SKILL.md) — harness engineering for a repository. See [skills/harness/INSTALL.md](skills/harness/INSTALL.md) for the CLI helpers.
 
 Site: <https://fabienarcellier.github.io/devcycle-agent-skills/>
 

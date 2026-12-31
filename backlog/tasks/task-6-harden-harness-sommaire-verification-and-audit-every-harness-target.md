@@ -4,7 +4,7 @@ depends: []
 flags:
   researched: true
   planned: true
-  implemented: false
+  implemented: true
   reviewed: false
   done: false
 ---
@@ -42,23 +42,23 @@ Decisions from the user:
 
 ### Todo
 
-- [ ] Declare `pyyaml` in `skills/harness/pyproject.toml` and refresh both lock files
+- [x] Declare `pyyaml` in `skills/harness/pyproject.toml` and refresh both lock files
 
 `uv lock --check` exits 0 in `skills/harness` and at the repository root.
 
-- [ ] Parse the frontmatter with PyYAML in `parse_frontmatter`
+- [x] Parse the frontmatter with PyYAML in `parse_frontmatter`
 
 Keep the `---` delimiter errors. Load the block with `yaml.BaseLoader`, which keeps each scalar as its source text. Return an error, not an exception, for a `yaml.YAMLError` and for a root that is not a mapping. Update the docstring that justifies the absence of PyYAML.
 
 Done when `description: Sécurité : secrets` exits 1 and names the file, the quoted form exits 0, and an unknown key such as `order: 3` exits 0.
 
-- [ ] Convert `title` and `description` to one line of text in `discover_harness_files`
+- [x] Convert `title` and `description` to one line of text in `discover_harness_files`
 
 Apply `str()` to a value that is still not text (list, mapping), then collapse whitespace, so that a folded or multi-line value gives one sommaire line. Store the converted values in `HarnessDoc.frontmatter`: validation, `verify` and `fix_sommaire` read the same text.
 
 Done when `description: 2026-12-30` exits 0 after `--fix` with the entry text `2026-12-30`, and an empty `description:` still reports `description is empty`.
 
-- [ ] Give every document an entry in `fix_sommaire`, sorted by filename
+- [x] Give every document an entry in `fix_sommaire`, sorted by filename
 
 - Valid document: regenerate the entry, as today.
 - Document in error with an entry: keep its raw line unchanged.
@@ -68,13 +68,13 @@ Remove the early return for "all documents in error", and replace the `skipped` 
 
 Done when the `--fix` scenarios of the Test Plan pass, each with exit 1 while a frontmatter error remains.
 
-- [ ] Compare the order with every document in `verify`
+- [x] Compare the order with every document in `verify`
 
 Build the expected order from the documents that have an entry, valid or not, so that a missing entry reports only `missing from AGENTS.md sommaire`.
 
 Done when a sommaire sorted by filename that contains a document in error reports no order error, with and without `--fix`.
 
-- [ ] Make `/harness.audit` start from `harness-targets` in `references/harness.audit.md`
+- [x] Make `/harness.audit` start from `harness-targets` in `references/harness.audit.md`
 
 Write each instruction as one EARS sentence:
 
@@ -86,13 +86,13 @@ Write each instruction as one EARS sentence:
 
 Done when a read of the reference finds the five points and no sentence that stops the audit on a missing `harness/` directory.
 
-- [ ] Add the acceptance tests of the Test Plan
+- [x] Add the acceptance tests of the Test Plan
 
 Let `run_verify` run with and without `--fix`; its two existing callers keep `--fix`.
 
 Done when `uv tool install --force ./skills/harness` succeeds, then `uv run pytest tests/acceptances/test_harness_verify_agents.py` exits 0.
 
-- [ ] Run the work review
+- [x] Run the work review
 
 Each matching command of `harness/work-review.md` exits 0, including `harness-verify-agents .`, and its manual checks for `skills/` are done.
 
@@ -146,6 +146,9 @@ Each matching command of `harness/work-review.md` exits 0, including `harness-ve
 - The reference change follows `harness/skill-instructions.md`.
 - Out of scope: removing the `order` fields from the `linux_user_env` repository, which lives outside this one. Its sommaire fails the check until `harness-verify-agents . --fix` runs there.
 - Out of scope, other findings of the same review: a secret scan that masks values, the contradiction between `SKILL.md` and the audit reference on code execution, and the audit global score that hides severity.
+- Implementation observations: `uv lock` added `pyyaml` 6.0.5 to both `skills/harness/uv.lock` and `uv.lock`; `uv tool install --force ./skills/harness` reinstalled the CLI with PyYAML.
+- Tests: `uv run pytest tests/acceptances/test_harness_verify_agents.py` passed 9 tests; `uv run pytest` passed 66 tests.
+- Work review: `uv run ruff check .`, `uv run ruff format --check .`, `npx skills add . --list` and `harness-verify-agents .` all exited 0.
 
 ## Research
 

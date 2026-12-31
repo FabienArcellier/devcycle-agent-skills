@@ -5,6 +5,7 @@ description = "Harness skill utilities for AGENTS.md manifest verification"
 requires-python = ">=3.10"
 dependencies = [
     "click>=8.4.1",
+    "pyyaml>=6.0",
     "tomli>=2.0; python_version < '3.11'",
 ]
 

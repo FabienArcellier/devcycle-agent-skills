@@ -27,7 +27,7 @@ WHEN the scope is omitted, the agent SHALL default to `repo`.
 ## Prerequisites
 
 - IF no `AGENTS.md` exists at the project root (or sub-folder), THEN the agent SHALL tell the user to run `/harness.init` first and stop.
-- IF no `harness/` directory exists, THEN the agent SHALL tell the user.
+- WHEN a target has no `harness/` directory, the agent SHALL list it as `not audited: no harness/ directory` and SHALL NOT stop the audit.
 - A git repository helps identify the base, scope, and blame.
 
 ## Core principle
@@ -40,6 +40,14 @@ Not every guideline can be checked by machine. Harness content is a mix of:
 The agent SHALL **explicitly mark every guideline's checkable type** (`exact` or `sample`) and SHALL NEVER present a guessed number as an exact one.
 
 ## Workflow
+
+### 0. Discover targets
+
+WHEN the scope is `repo` or `all`, the agent SHALL run `harness-targets [PROJECT_ROOT]` before loading the guidelines, then SHALL audit each target that has a `harness/` directory against its own documents.
+
+WHEN a target is not audited, the agent SHALL list it as "not audited" with its reason.
+
+WHEN a target has `harness_exists: false`, the agent SHALL list it as "not audited: no harness/ directory", SHALL keep it out of the scores, and SHALL propose its migration with `/harness.init` in the improvement plans.
 
 ### 1. Load the guidelines
 
@@ -63,13 +71,9 @@ The agent SHALL verify the mechanical integrity of the harness:
 - The sommaire is sorted by filename.
 - Every sommaire entry points to an existing file.
 
-IF the `harness-verify-agents` CLI is installed, THEN the agent SHALL run it instead:
+WHEN the `harness-verify-agents` CLI is installed, the agent SHALL run `harness-verify-agents <target root>` for each audited target instead.
 
-```bash
-harness-verify-agents [PROJECT_ROOT]
-```
-
-IF the CLI is not installed, THEN the agent SHALL check the listed conditions manually and count each one.
+WHEN the CLI is not installed, the agent SHALL check the listed conditions manually and count each one.
 
 This yields a **structural score** `X/total`. These are always `exact`.
 
@@ -138,6 +142,10 @@ The agent SHALL present the full report to the user:
 
 Audit: repo · 42 files · base <branch>
 
+### Targets
+- `.` — audited
+- `apps/web` — not audited: no harness/ directory
+
 ### Global score
 **31/38 (82%)**  —  exact 20/24 · sample 11/14 · structural pass
 
@@ -188,11 +196,11 @@ After presenting the report, the agent SHALL offer to start remediation:
 
 **Agent:**
 
-1. Reads `AGENTS.md` + `harness/*.md` — extracts a sommaire, 3 organization entries, 4 technology statements, 6 guideline rules (2 hard limits, 4 narrative).
-2. Runs `harness-verify-agents` → structural check passes 8/8.
+1. Runs `harness-targets` — targets: `.` (audited) and `apps/web` (not audited: no harness/ directory). Reads `AGENTS.md` + `harness/*.md` — extracts a sommaire, 3 organization entries, 4 technology statements, 6 guideline rules (2 hard limits, 4 narrative).
+2. Runs `harness-verify-agents .` → structural check passes 8/8.
 3. Verifies directories `src/`, `apps/web/`, `tests/` exist → 3/3. Confirms `src/main.py` entry point exists.
 4. Checks `pyproject.toml` declares `ruff`, `pytest`, `uv` → 3/3. Verifies commands run.
 5. Samples 12 files in `src/` for naming conventions → 11/12 follow snake_case (`handler.py:44` is the exception). Hard limits on raw SQL → passes 2/2 (grep for `cursor.execute` in `src/repo`).
-6. Computes global score `27/30 (90%)`, structural 8/8.
-7. Improvement plan for naming: add ruff naming rules + fix `handler.py`.
-8. Presents the report, then offers to apply the HIGH-priority plans.
+6. Computes global score `27/30 (90%)`, structural 8/8; `apps/web` stays out of the scores.
+7. Improvement plan for naming: add ruff naming rules + fix `handler.py`; proposes migrating `apps/web` with `/harness.init`.
+8. Presents the report with its `Targets` block, then offers to apply the HIGH-priority plans.

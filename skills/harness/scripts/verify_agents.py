@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import click
+import yaml
 
 # ---------------------------------------------------------------------------
 # Frontmatter parsing
@@ -30,9 +31,10 @@ import click
 def parse_frontmatter(content: str) -> tuple[dict | None, str | None]:
     """Parse YAML frontmatter from markdown content.
 
-    Supports a limited subset of YAML: scalar key-value pairs only.
-    This avoids a dependency on PyYAML since the harness frontmatter
-    schema only uses title (str) and description (str).
+    Loads the block between the ``---`` delimiters with ``yaml.BaseLoader`` so
+    every scalar keeps its source text. A real YAML parser rejects malformed
+    values such as an unquoted ``: ``; the schema only validates the presence
+    of text ``title`` and ``description`` fields.
 
     Returns (frontmatter_dict, error_message). On success, error is None.
     """
@@ -40,31 +42,30 @@ def parse_frontmatter(content: str) -> tuple[dict | None, str | None]:
     if not lines or lines[0].strip() != '---':
         return None, "file does not start with '---' frontmatter delimiter"
 
-    fm: dict = {}
-    i = 1
-    while i < len(lines):
-        line = lines[i]
-        stripped = line.strip()
+    closing_idx: int | None = None
+    for i in range(1, len(lines)):
+        if lines[i].strip() == '---':
+            closing_idx = i
+            break
+    if closing_idx is None:
+        return None, "frontmatter not closed (missing closing '---')"
 
-        if stripped == '---':
-            return fm, None
+    block = '\n'.join(lines[1:closing_idx])
+    try:
+        fm = yaml.load(block, Loader=yaml.BaseLoader)
+    except yaml.YAMLError as exc:
+        return None, f'invalid YAML frontmatter: {exc}'
 
-        if not stripped or stripped.startswith('#'):
-            i += 1
-            continue
+    if not isinstance(fm, dict):
+        return None, 'frontmatter is not a mapping'
 
-        match = re.match(r'^(\w+):\s*(.*)$', stripped)
-        if match:
-            key, value = match.group(1), match.group(2).strip()
-            # Strip surrounding quotes if present
-            if len(value) >= 2 and value[0] in '"\'' and value[-1] == value[0]:
-                value = value[1:-1]
-            fm[key] = value
-        else:
-            return None, f'cannot parse frontmatter line: {stripped!r}'
-        i += 1
+    return fm, None
 
-    return None, "frontmatter not closed (missing closing '---')"
+
+def normalize_text(value: object) -> str:
+    """Return a frontmatter value as single-line text with collapsed whitespace."""
+    text = value if isinstance(value, str) else str(value)
+    return ' '.join(text.split())
 
 
 # ---------------------------------------------------------------------------
@@ -139,15 +140,19 @@ def discover_harness_files(project_root: Path) -> list[HarnessDoc]:
                 errors=[err],
             )
         else:
+            for key in ('title', 'description'):
+                if key in fm:
+                    fm[key] = normalize_text(fm[key])
+
             errors: list[str] = []
             if 'title' not in fm:
                 errors.append('missing required field: title')
-            elif not fm['title'].strip():
+            elif not fm['title']:
                 errors.append('title is empty')
 
             if 'description' not in fm:
                 errors.append('missing required field: description')
-            elif not fm['description'].strip():
+            elif not fm['description']:
                 errors.append('description is empty')
             elif len(fm['description']) > 100:
                 errors.append(f'description exceeds 100 characters ({len(fm["description"])})')
@@ -301,9 +306,7 @@ def verify(project_root: Path) -> tuple[list[str], list[str]]:
                 )
 
     # Check sorting order
-    valid_docs = [d for d in docs if not d.errors]
-    expected_order = sorted(valid_docs, key=lambda d: d.filename)
-    expected_filenames = [d.filename for d in expected_order]
+    expected_filenames = sorted(fname for fname in docs_by_filename if fname in entries_by_filename)
     actual_filenames = [e.filename for e in entries if e.filename in docs_by_filename]
 
     if actual_filenames and actual_filenames != expected_filenames:
@@ -335,19 +338,24 @@ def fix_sommaire(project_root: Path) -> list[str]:
         return ['harness/ directory not found, cannot fix']
 
     docs = discover_harness_files(project_root)
-    valid_docs = [d for d in docs if not d.errors]
+    if not docs:
+        return ['no harness files found, cannot fix']
 
-    if not valid_docs:
-        return ['no valid harness files (all have frontmatter errors), cannot fix']
-
-    # Report which files were skipped
-    skipped = [d for d in docs if d.errors]
+    existing_entries = {entry.filename: entry for entry in parse_sommaire(agents_path)[0]}
     messages: list[str] = []
-    for doc in skipped:
-        messages.append(f'skipped harness/{doc.filename} (has frontmatter errors)')
-
-    sorted_docs = sorted(valid_docs, key=lambda d: d.filename)
-    new_entries = [f'- [harness/{d.filename}](harness/{d.filename}) - {d.description}' for d in sorted_docs]
+    sorted_docs = sorted(docs, key=lambda d: d.filename)
+    new_entries: list[str] = []
+    for doc in sorted_docs:
+        link = f'- [harness/{doc.filename}](harness/{doc.filename}) - '
+        if not doc.errors:
+            new_entries.append(f'{link}{doc.description}')
+        elif doc.filename in existing_entries:
+            new_entries.append(existing_entries[doc.filename].raw_line)
+            messages.append(f'kept sommaire entry for harness/{doc.filename} (has frontmatter errors)')
+        else:
+            description = doc.description or 'invalid frontmatter, fix this document'
+            new_entries.append(f'{link}{description}')
+            messages.append(f'created sommaire entry for harness/{doc.filename} (has frontmatter errors)')
 
     content = agents_path.read_text(encoding='utf-8')
     lines = content.split('\n')

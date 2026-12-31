@@ -3,7 +3,7 @@ id: task-7
 depends: []
 flags:
   researched: true
-  planned: false
+  planned: true
   implemented: false
   reviewed: false
   done: false
@@ -15,7 +15,7 @@ Change the documents that `/harness.init` generates for a project.
 
 Add a `harness/agent-verifier.md` template. It guides an agent that verifies the project:
 
-- Run the tests one by one: each test related to the change, with its failure fixed before the next test.
+- Run the tests one by one: each test related to the change that was just implemented, with its failure fixed before the next test.
 - Run the short tests: the fast suites of the project.
 - Check syntax.
 - Check that no secret is present.
@@ -135,8 +135,8 @@ Each command of `harness/work-review.md` that matches a changed path exits 0, an
 
 ## Implementation note
 
-- Decision: the scope is the harness skill. This repository's own `harness/technology.md` and `harness/work-review.md` stay unchanged; the user migrates them after this task with `/harness.init`.
-- Open question, assumed: "one by one" means the tests related to the change, not every test of the project.
+- Decision: the scope is the harness skill. This repository's own `harness/technology.md` and `harness/work-review.md` stay unchanged; the user confirmed that they are migrated later with `/harness.init`.
+- Decision: "one by one" means the tests related to the change that was just implemented, not every test of the project.
 - `hooks` contract: a sorted list of paths relative to the scanned directory, `[]` outside git. Keep an entry only when it is an executable file named after a git hook: git ignores the others, and husky puts helper scripts in the same directory.
 - Hook configuration goes in `config_files`, which `/harness.init` already reads. Add `.pre-commit-config.yml`, `lefthook` and `.lefthook` with the extensions `yml`, `yaml`, `toml` and `json`, `.husky/<hook name>` and `.githooks/<hook name>`.
 - Resolve the directory with `git -C <dir> rev-parse --git-path hooks`. Its output is relative to `<dir>`, also with a relative `core.hooksPath` (checked with git 2.34.1): join it to the scanned directory.

@@ -17,7 +17,7 @@ Improve the harness, skills and checks from evidence of past sessions.
 | Category | Look for → fix |
 |---|---|
 | Navigation | hunted files, hidden dependencies → pointer in `AGENTS.md` or `organization.md` |
-| Automated checks | catchable mistake, unwired or broken check → lint, hook, CI, `technology.md` |
+| Automated checks | catchable mistake, unwired or broken check → lint, hook, CI, `agent-verifier.md` |
 | Coding standards | unenforced convention → check if mechanical, else guidelines |
 | AGENTS.md steering | bloated or duplicated rules → move to `harness/`, cut or point |
 | Tool economy | repeated or verbose calls → cheaper documented command |

@@ -1,6 +1,6 @@
 # /harness.improve
 
-Scans code changes (branch diff, uncommitted changes) and the current agent session to propose harness improvements — new guidelines, updated organization, technology changes, content refactoring, or conflict resolution.
+Scans code changes (branch diff, uncommitted changes) and the current agent session to propose harness improvements — new guidelines, updated organization, environment changes, content refactoring, or conflict resolution.
 
 WHEN the user has made code changes and wants to check whether the harness should be updated, the agent SHALL use this command. Unlike `/harness.add`, which starts from a user description, `/harness.improve` starts from the actual git diff and the session context — what was discussed, decided, and established during the conversation.
 
@@ -59,7 +59,7 @@ The agent SHALL group the changed files by type to guide the analysis:
 
 ### 3. Read existing harness
 
-WHEN the agent reads the existing harness, the agent SHALL read `AGENTS.md` and all `harness/*.md` files, then build a map of the documented technology (tools, dependencies, commands), organization (directory tree, module boundaries), guidelines (architecture rules, conventions, hard limits) and security rules.
+WHEN the agent reads the existing harness, the agent SHALL read `AGENTS.md` and all `harness/*.md` files, then build a map of the documented environment (setup, verification, tools, dependencies, commands), organization (directory tree, module boundaries), guidelines (architecture rules, conventions, hard limits) and security rules.
 
 The agent SHALL use this map to identify gaps: things in the diff that are not yet in the harness, and things in the harness that are now outdated.
 
@@ -84,13 +84,14 @@ IF the session has no conversation history (e.g. running as a subagent with a fr
 
 The agent SHALL examine the changed files to identify harness-relevant changes, using `git diff <ref> -- <path>` for individual files and reading new files.
 
-**Technology changes:**
+**Environment changes:**
 
 - New/modified config files → new dependencies, new tools, changed build commands
 - New linter/formatter config → new hard limits (see [hard-limits.md](hard-limits.md) for keys to scan)
 - New CI steps → new build/test/deploy commands
-- Changed runtime version → update needed in technology.md
-- Deleted config files → tool removed, update needed in technology.md
+- New hook configuration → update the git hook check in `harness/agent-verifier.md`
+- Changed runtime version → update needed in `harness/agent-setup.md`
+- Deleted config files → tool removed, update needed in `harness/agent-setup.md` and `harness/agent-verifier.md`
 
 **Organization changes:**
 
@@ -134,7 +135,7 @@ The agent SHALL extract only patterns consistent across multiple changed files. 
 **Session-derived insights (from step 4):**
 
 - Decisions or rules discussed in the session that are not yet in the harness but should be (e.g. a new convention was agreed upon, a tool migration was decided)
-- Rationale for changes that should be captured as context in the harness (e.g. "we migrated to uv because..." belongs in technology.md as a note)
+- Rationale for changes that should be captured as context in the harness (e.g. "we migrated to uv because..." belongs in `harness/agent-setup.md` as a note)
 - Rejected approaches that should be documented as "do not" rules
 - Patterns established during the session that may not yet be visible in enough files to trigger a diff-based proposal — the session context lowers the evidence threshold because the intent is confirmed by the conversation
 - Cross-reference: WHEN a session decision aligns with a pattern found in the diff, the agent SHALL strengthen the proposal's priority — the intent is confirmed by both code and conversation
@@ -147,7 +148,7 @@ For each finding, the agent SHALL create a structured proposal:
 |-------|-------------|
 | **#** | Sequential number |
 | **Priority** | `HIGH` — correctness-breaking or contradicts existing docs · `MEDIUM` — improves agent effectiveness · `LOW` — nice-to-have |
-| **Type** | `new-guideline` · `update-existing` · `new-file` · `organization` · `technology` · `security` · `refactor` · `conflict` |
+| **Type** | `new-guideline` · `update-existing` · `new-file` · `organization` · `environment` · `security` · `refactor` · `conflict` |
 | **Target** | Which `harness/*.md` file(s) are affected |
 | **Summary** | One-line description |
 | **Evidence** | Which files/changes in the diff and/or which session decisions support this proposal. Both cited when available. |
@@ -164,9 +165,9 @@ I analyzed N changed files and found M proposals.
 
 ### HIGH
 
-1. **[update-existing] technology.md** — Migration from pip to uv
+1. **[environment] agent-setup.md** — Migration from pip to uv
    - Evidence: `pyproject.toml` modified — `[tool.uv]` section added, `requirements.txt` deleted
-   - Action: Replace pip commands with uv commands in technology.md
+   - Action: Replace pip commands with uv commands in `harness/agent-setup.md` and `harness/agent-verifier.md`
 
 2. **[conflict] guidelines.md** — New async pattern contradicts documented sync-only convention
    - Evidence: 5 new files use `async def`, guidelines.md says "all handlers are sync"
@@ -199,7 +200,7 @@ WHEN the user selects proposals, the agent SHALL apply each selected proposal by
 1. **new-guideline / update-existing** — the agent SHALL edit the target `harness/*.md` file using the `edit` tool, SHALL follow [agent-writing.md](agent-writing.md) and the document shape in [agents.template.md](agents.template.md), and SHALL match the existing document's style.
 2. **new-file** — the agent SHALL create a new `harness/*.md` file with a frontmatter, following the same structure as existing files, with a kebab-case filename. See [harness.add.md](harness.add.md) for the file creation workflow.
 3. **organization** — the agent SHALL update the directory tree and descriptions in `harness/organization.md`.
-4. **technology** — the agent SHALL update tooling, dependencies, and commands in `harness/technology.md`.
+4. **environment** — the agent SHALL update setup, verification, tooling, dependencies, and commands in `harness/agent-setup.md` and `harness/agent-verifier.md`.
 5. **security** — the agent SHALL update `harness/security.md`.
 6. **refactor** — the agent SHALL restructure, merge or clean up existing content across files, preferring `edit` to preserve content.
 7. **conflict** — the agent SHALL resolve the contradiction: IF the code change is intentional, THEN the agent SHALL update the harness; IF the harness is correct and the code change is a mistake, THEN the agent SHALL flag it to the user and leave the harness unchanged.
@@ -222,7 +223,7 @@ WHEN the selected proposals are applied, the agent SHALL run `harness-verify-age
 **Agent:**
 
 1. Runs `harness-changes`; the command reports current branch `feature/notifications`, base `main`, and changed files with status.
-2. Reads existing harness: `technology.md`, `organization.md`, `guidelines.md`, `security.md`.
+2. Reads existing harness: `harness/agent-setup.md`, `harness/agent-verifier.md`, `organization.md`, `guidelines.md`, `security.md`.
 3. Reviews session context: during the conversation, the user decided to use `httpx` (not `requests`), rejected Celery in favor of RQ for background jobs, and stated that all new modules must expose a `register()` function.
 4. Analyzes the changes and presents 6 proposals (2 HIGH, 2 MEDIUM, 2 LOW) using the step 7 format.
 5. User selects "all".

@@ -4,7 +4,7 @@ depends: []
 flags:
   researched: true
   planned: true
-  implemented: false
+  implemented: true
   reviewed: false
   done: false
 ---
@@ -49,38 +49,38 @@ The agent capabilities live directly in `AGENTS.md`, with links to `agent-setup.
 
 ### Todo
 
-- [ ] Report the git hooks in `harness-scan`
+- [x] Report the git hooks in `harness-scan`
 
 `skills/harness/scripts/scan.py` adds a `hooks` key and extends `config_files`, as defined in the Implementation note. `references/hard-limits.md` names the new key. After `uv tool install --force .` in `skills/harness`, `uv run pytest tests/acceptances/test_harness_scan.py` passes with every scan case of the Test Plan.
 
-- [ ] Add `references/agent-setup.template.md`
+- [x] Add `references/agent-setup.template.md`
 
 A read finds the frontmatter, then four parts: prerequisites that the user installs, install steps, configuration steps, and the command that boots the application. The agent asks the user for a missing prerequisite and does not install it.
 
-- [ ] Add `references/agent-verifier.template.md`
+- [x] Add `references/agent-verifier.template.md`
 
 A read finds the frontmatter, each check of the Description, an open slot for project checks, and these rules in EARS:
   - Hooks: run the hook runner when one exists (`pre-commit run`, `lefthook run`); otherwise run the checks that the hook script contains. Name the configuration file and copy no command list from it.
   - Secrets: run the configured scanner; without one, read the diff for secrets and install nothing.
   - Fixes: fix each error directly, with the auto-fix of the tool first, on the changed files only. Report an error that comes from an unchanged file.
 
-- [ ] Add the shared procedure `references/migrate-technology.md`
+- [x] Add the shared procedure `references/migrate-technology.md`
 
 A read finds the steps in this order: sort each statement of `harness/technology.md`; move to the new documents only what no config file holds; list the dropped statements to the user; update the links to `technology.md` in `AGENTS.md` and `harness/`; run `harness-verify-agents <root> --fix` until exit 0; ask before the deletion; run the verifier again after the deletion. Without an answer, the file stays.
 
-- [ ] Make `/harness.init` generate both documents and migrate the old one
+- [x] Make `/harness.init` generate both documents and migrate the old one
 
 `references/harness.init.md` reads both templates and names the extraction sources: `config_files` and `hooks` of `harness-scan`, CI files and the README setup section. It links `migrate-technology.md` for a target that holds `harness/technology.md`. Its confirmation step still precedes every write.
 
-- [ ] Replace `technology.md` in `references/agents.template.md`
+- [x] Replace `technology.md` in `references/agents.template.md`
 
 The `harness/technology.md` section is gone and links to the two templates replace it. The sommaire example lists both documents. `## Agent capabilities` links `agent-setup.md` and `agent-verifier.md` without a command from them, and keeps the browser testing and skills bullets.
 
-- [ ] Make `/harness.audit` deprecate the old document
+- [x] Make `/harness.audit` deprecate the old document
 
 `references/harness.audit.md` reports `harness/technology.md` as deprecated and a missing `agent-setup.md` or `agent-verifier.md` as an improvement plan, outside the scores. It links `migrate-technology.md` and changes nothing before the user accepts. Step 4 audits the commands, tools and versions of the two agent documents.
 
-- [ ] Align the remaining skill files
+- [x] Align the remaining skill files
 
   - `SKILL.md`: the first pillar becomes the agent environment (setup and verification); the structure tree and the examples name the new documents.
   - `harness.improve.md`: the proposal type `technology` becomes `environment` and targets the two documents.
@@ -88,7 +88,7 @@ The `harness/technology.md` section is gone and links to the two templates repla
 
 `rg -l -i "technology" skills/harness` returns only `migrate-technology.md`, `harness.init.md` and `harness.audit.md`, and each match in them concerns the deprecation or the migration.
 
-- [ ] Run the work review
+- [x] Run the work review
 
 Each command of `harness/work-review.md` that matches a changed path exits 0, and its manual checks for `skills/` are done.
 
@@ -144,6 +144,8 @@ Each command of `harness/work-review.md` that matches a changed path exits 0, an
 - An installed hook can be a generated shim: `.git/hooks/pre-commit` of this repository delegates to `.pre-commit-config.yaml`, where the checks are.
 - The hook tests set `GIT_CONFIG_GLOBAL` to `/dev/null` in the environment of the command: a global `core.hooksPath` of the developer would change the result.
 - The tests run the installed `harness-scan`, not the working tree: reinstall it after each change of `scan.py`.
+- `discover_hooks` in `skills/harness/scripts/scan.py` joins the `git -C <root> rev-parse --git-path hooks` output to the scanned directory; scanning a sub-project returns paths relative to that sub-project (e.g. `../custom/hooks/pre-commit`).
+- Work review: `uv run pytest -q` 80 passed; `uv run ruff check .` all checks passed; `uv run ruff format --check .` 78 files formatted; `npx skills add . --list` listed `harness`; `harness-verify-agents .` exited 0.
 
 ## Research
 

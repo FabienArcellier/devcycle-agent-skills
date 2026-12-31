@@ -32,74 +32,36 @@ One-sentence description of what this project contains and why it exists.
 
 <!-- AUTO-GENERATED from harness/*.md frontmatters — do not edit by hand -->
 
-- [harness/technology.md](harness/technology.md) - Technology stack, tooling, build/test/lint commands
-- [harness/organization.md](harness/organization.md) - Repository organization, directory structure, module boundaries
+- [harness/agent-setup.md](harness/agent-setup.md) - Agent setup: prerequisites, install, configuration and boot command
+- [harness/agent-verifier.md](harness/agent-verifier.md) - Agent verifier: checks to run after a change and how to fix errors
 - [harness/guidelines.md](harness/guidelines.md) - Architecture rules, design charter, rules by namespace
 - [harness/hard-limits.md](harness/hard-limits.md) - Hard limits no tool enforces
+- [harness/organization.md](harness/organization.md) - Repository organization, directory structure, module boundaries
 - [harness/security.md](harness/security.md) - Security rules
 
 ## Agent capabilities
 
-- **Boot the app** for autonomous work: [the actual command(s) to boot/run the app] (see [harness/technology.md](harness/technology.md) → "Agent workflow").
+- **Set up the environment:** follow [harness/agent-setup.md](harness/agent-setup.md).
+- **Verify a change:** follow [harness/agent-verifier.md](harness/agent-verifier.md).
 - **Browser testing:** the `chrome-devtools` MCP (configured in the project's MCP config) can open and drive the running app in a browser — only if the MCP is actually configured.
-- **CI / Ruff:** [the actual CI command(s)] run lint + format + tests + security. Ruff is scoped to [the actual scope].
 - **Skills:** the agent skills available in this project are documented in [harness/guidelines.md](harness/guidelines.md) → "Skills".
 ```
 
 WHEN the manifest is nested, the agent SHALL adjust the relative links to its own `harness/` directory.
 
-The `## Agent capabilities` section is a **generic template** used when setting up new harnesses. It tells an agent how to work autonomously: boot the app, run the CI, run unit tests, and test the application. The agent SHALL fill each bullet with the **actual** commands of the target repo (analyze the repo and document the commands identified) and SHALL omit any bullet that does not apply (e.g. browser testing when no `chrome-devtools` MCP is configured or there is no browser-testable app).
+The `## Agent capabilities` section is a **generic template** used when setting up new harnesses. It tells an agent how to set up the environment and verify a change through the two linked documents. The agent SHALL keep the links to `harness/agent-setup.md` and `harness/agent-verifier.md`, SHALL NOT copy a command from them, and SHALL omit any bullet that does not apply (e.g. browser testing when no `chrome-devtools` MCP is configured or there is no browser-testable app).
 
 ## harness/ file contents
 
 Each file SHALL start with frontmatter, then the H1 heading (using the `title`), then the content.
 
-### harness/technology.md
+### harness/agent-setup.md
 
-```markdown
----
-title: Technology
-description: Technology stack, tooling, build/test/lint commands
----
+See [agent-setup.template.md](agent-setup.template.md) for the frontmatter and the document shape.
 
-# Technology
+### harness/agent-verifier.md
 
-- Language + runtime version
-- Framework
-- Package manager
-- Linting + formatting
-- Type checking
-- Testing
-- Database
-- Task runner
-- Build/test/lint commands (in code blocks)
-
-## Agent workflow
-
-How an AI agent boots the app, runs the CI, and tests the application autonomously.
-
-### Boot the app
-
-```bash
-[the actual command(s) to boot/run the app]
-```
-
-### CI
-
-```bash
-[the actual CI command(s): lint + format + tests + security]
-```
-
-### Unit tests
-
-```bash
-[the actual unit test command(s)]
-```
-
-### Test the application
-
-[how to test the application, or a link to the relevant harness document]
-```
+See [agent-verifier.template.md](agent-verifier.template.md) for the frontmatter, the document shape and the open project checks.
 
 ### harness/organization.md
 

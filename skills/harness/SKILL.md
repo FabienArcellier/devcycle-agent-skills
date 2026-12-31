@@ -9,7 +9,7 @@ description: >
 
 # harness
 
-Harness engineering for a repository — encode the implicit rules (technology, organization, guidelines) that an agent **cannot discover by itself**, so it can work effectively in the codebase.
+Harness engineering for a repository — encode the implicit rules (agent environment, organization, guidelines) that an agent **cannot discover by itself**, so it can work effectively in the codebase.
 
 See `INSTALL.md` for the CLI install (`uv tool install .` / `pipx install .`) and for copying the command wrappers into your agent's commands directory.
 
@@ -19,7 +19,7 @@ The agent SHALL capture only the rules, conventions and knowledge that it cannot
 
 Three pillars:
 
-1. **Technology** — language, framework, tooling, and the commands an agent needs to build, test, lint.
+1. **Agent environment** — setup and verification of the project: prerequisites, install and configuration steps, boot command, and the checks an agent runs after a change.
 2. **Repository organization** — directory structure, module boundaries, where things live and why.
 3. **Guidelines** — architecture rules, design charter, rules per namespace, hard limits, security.
 
@@ -54,7 +54,8 @@ All AI-facing documents live in a `harness/` directory at the project root. AGEN
 project-root/
 ├── AGENTS.md                    ← sommaire + Agent capabilities
 └── harness/
-    ├── technology.md            ← stack, tooling, build/test/lint commands, Agent workflow
+    ├── agent-setup.md           ← prerequisites, install/configure steps, boot command
+    ├── agent-verifier.md        ← checks to run after a change, fix rules
     ├── organization.md          ← directory structure, module boundaries
     ├── guidelines.md            ← architecture rules, design charter, rules by namespace, Skills
     ├── hard-limits.md           ← hard limits no tool enforces
@@ -84,6 +85,8 @@ The full ordered workflow — discovery, draft, sommaire, confirmation, write, v
 ## References
 
 - **[references/agents.template.md](references/agents.template.md)** - Output template, frontmatter schema and Agent capabilities block
+- **[references/agent-setup.template.md](references/agent-setup.template.md)** - Output template for the agent setup document
+- **[references/agent-verifier.template.md](references/agent-verifier.template.md)** - Output template for the agent verifier document
 - **[references/agent-writing.md](references/agent-writing.md)** - Writing levers for harness documents and the AGENTS.md sommaire
 - **[references/hard-limits.md](references/hard-limits.md)** - How to detect configured hard limits and where each limit lives
 
@@ -93,15 +96,15 @@ The full ordered workflow — discovery, draft, sommaire, confirmation, write, v
 
 Input: "Create an AGENTS.md for this repo"
 Target: project root
-Output: AGENTS.md sommaire + `harness/technology.md`, `harness/organization.md`, `harness/guidelines.md`, `harness/hard-limits.md`
+Output: AGENTS.md sommaire + `harness/agent-setup.md`, `harness/agent-verifier.md`, `harness/organization.md`, `harness/guidelines.md`, `harness/hard-limits.md`
 
 **Example 2: Sub-project manifest**
 
 Input: "Generate an AGENTS.md for the frontend package"
 Target: `apps/web/AGENTS.md` + `apps/web/harness/`
-Output focuses on: package.json scripts, tech stack, npm commands, design charter
+Output focuses on: package.json scripts, `harness/agent-setup.md` and `harness/agent-verifier.md`, npm commands, design charter
 
 **Example 3: Update existing manifest**
 
 Input: "Update AGENTS.md, we moved from pip to uv"
-Action: `harness/technology.md` updated with uv commands; existing AGENTS.md, harness documents and guidelines read and preserved
+Action: `harness/agent-setup.md` updated with uv commands; existing AGENTS.md, harness documents and guidelines read and preserved

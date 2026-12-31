@@ -13,7 +13,9 @@ agent to read. An unreadable or malformed config file is listed under
 import argparse
 import configparser
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -37,6 +39,15 @@ EXACT_CONFIG_FILES = {
     'bitbucket-pipelines.yml',
     '.gitlab-ci.yml',
     '.pre-commit-config.yaml',
+    '.pre-commit-config.yml',
+    'lefthook.yml',
+    'lefthook.yaml',
+    'lefthook.toml',
+    'lefthook.json',
+    '.lefthook.yml',
+    '.lefthook.yaml',
+    '.lefthook.toml',
+    '.lefthook.json',
     'ruff.toml',
     'ruff.cfg',
     'mypy.ini',
@@ -63,7 +74,42 @@ CONFIG_GLOBS = [
     '.eslintrc.*',
     'eslint.config.*',
     '.prettierrc.*',
+    '.husky/*',
+    '.githooks/*',
 ]
+
+HOOK_GLOBS = {'.husky/*', '.githooks/*'}
+
+GIT_HOOK_NAMES = {
+    'applypatch-msg',
+    'pre-applypatch',
+    'post-applypatch',
+    'pre-commit',
+    'pre-merge-commit',
+    'prepare-commit-msg',
+    'commit-msg',
+    'post-commit',
+    'pre-rebase',
+    'post-checkout',
+    'post-merge',
+    'pre-push',
+    'pre-receive',
+    'update',
+    'proc-receive',
+    'post-receive',
+    'post-update',
+    'reference-transaction',
+    'push-to-checkout',
+    'pre-auto-gc',
+    'post-rewrite',
+    'sendemail-validate',
+    'fsmonitor-watchman',
+    'p4-changelist',
+    'p4-prepare-changelist',
+    'p4-post-changelist',
+    'p4-pre-submit',
+    'post-index-change',
+}
 
 ESLINT_MANUAL_KEYS = [
     'max-len',
@@ -331,9 +377,39 @@ def discover_config_files(root: Path) -> list[str]:
             found.add(entry.name)
     for pattern in CONFIG_GLOBS:
         for entry in root.glob(pattern):
-            if entry.is_file():
-                found.add(entry.relative_to(root).as_posix())
+            if not entry.is_file():
+                continue
+            if pattern in HOOK_GLOBS and entry.name not in GIT_HOOK_NAMES:
+                continue
+            found.add(entry.relative_to(root).as_posix())
     return sorted(found)
+
+
+def discover_hooks(root: Path) -> list[str]:
+    """List active git hooks in root as paths relative to root."""
+    try:
+        result = subprocess.run(
+            ['git', '-C', str(root), 'rev-parse', '--git-path', 'hooks'],
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return []
+    if result.returncode != 0:
+        return []
+    hooks_dir = Path(result.stdout.strip())
+    if not hooks_dir.is_absolute():
+        hooks_dir = root / hooks_dir
+    if not hooks_dir.is_dir():
+        return []
+    hooks: list[str] = []
+    for entry in hooks_dir.iterdir():
+        if not entry.is_file() or not os.access(entry, os.X_OK):
+            continue
+        if entry.name not in GIT_HOOK_NAMES:
+            continue
+        hooks.append(Path(os.path.relpath(entry, root)).as_posix())
+    return sorted(hooks)
 
 
 def is_js_eslint(name: str) -> bool:
@@ -388,6 +464,7 @@ def scan_directory(root: Path) -> dict:
     return {
         'directory': str(root),
         'config_files': config_files,
+        'hooks': discover_hooks(root),
         'limits': limits,
         'manual_reads': manual_reads,
         'unreadable': unreadable,

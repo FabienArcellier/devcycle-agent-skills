@@ -77,7 +77,7 @@ def normalize_text(value: object) -> str:
 class HarnessDoc:
     """A harness/*.md file with its parsed frontmatter."""
 
-    filename: str  # "technology.md"
+    filename: str  # "agent-verifier.md"
     path: Path
     frontmatter: dict
     errors: list[str] = field(default_factory=list)
@@ -96,9 +96,9 @@ class SommaireEntry:
     """A parsed sommaire entry from AGENTS.md."""
 
     line_number: int
-    link_text: str  # "harness/technology.md"
-    link_url: str  # "harness/technology.md"
-    description: str  # "Technology stack, tooling, ..."
+    link_text: str  # "harness/agent-verifier.md"
+    link_url: str  # "harness/agent-verifier.md"
+    description: str  # "Agent verifier: checks to run after a change and how to fix errors"
     raw_line: str
 
     @property

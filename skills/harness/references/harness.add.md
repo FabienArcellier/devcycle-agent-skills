@@ -165,7 +165,7 @@ WHEN the user confirms, the agent SHALL write the file and run `harness-verify-a
 
 **Agent:**
 
-1. Reads existing `harness/*.md` files — finds `technology.md`, `organization.md`, `guidelines.md`. No error-handling document exists yet.
+1. Reads existing `harness/*.md` files — finds `agent-setup.md`, `agent-verifier.md`, `organization.md`, `guidelines.md`. No error-handling document exists yet.
 2. Runs `harness-targets` and locates `AGENTS.md` and its `harness/` directory.
 3. Searches the codebase for error handling patterns:
    - `grep` for `try/except`, `raise`, `HTTPException` in `src/api/`

@@ -60,10 +60,16 @@ IF no target has a `harness/` directory, THEN the agent SHALL report no score an
    - the document title and frontmatter
    - every **rule** (bullet, `<HARD LIMIT>` block, "must"/"never"/"always" statements)
    - every **organization** statement (directory tree, module boundaries, entry points)
-   - every **technology** statement (commands, tooling, pinned versions)
+   - every **environment** statement (setup, verification, commands, tooling, pinned versions)
 3. The agent SHALL normalize the rules into a checklist and group rules that share a topic into one **guideline** with multiple **checks**.
 
 IF no rules at all are found in the harness documents of the audited targets, THEN the agent SHALL report an audit score of `0/1` with a recommendation to run `/harness.init`.
+
+### Deprecated and missing documents
+
+WHEN the target holds `harness/technology.md`, the agent SHALL report it as deprecated and SHALL link [migrate-technology.md](migrate-technology.md) as its migration. The agent SHALL change nothing before the user accepts.
+
+WHEN `harness/agent-setup.md` or `harness/agent-verifier.md` is missing, the agent SHALL list it as an improvement plan, outside the scores.
 
 ### 2. Audit structure (always)
 
@@ -92,9 +98,9 @@ For each organization statement in the harness, the agent SHALL check:
 
 IF the harness does not document organization, THEN the agent SHALL mark this section `N/A` (skipped, contribute 0 to the denominator) rather than failing it.
 
-### 4. Audit technology
+### 4. Audit the agent documents
 
-For each technology statement, the agent SHALL check:
+For each environment statement in `harness/agent-setup.md` and `harness/agent-verifier.md`, the agent SHALL check:
 
 - **Commands runnable** — the documented build/test/lint commands exist and succeed where cheap (e.g. `--version`, a config parse). The agent SHALL NOT run long builds unless asked.
 - **Tooling present** — `pyproject.toml`, `package.json`, `Makefile`, CI workflow present with the declared tool. `exact`.
@@ -200,7 +206,7 @@ After presenting the report, the agent SHALL offer to start remediation:
 
 **Agent:**
 
-1. Runs `harness-targets` — targets: `.` (audited) and `apps/web` (not audited: no harness/ directory). Reads `AGENTS.md` + `harness/*.md` — extracts a sommaire, 3 organization entries, 4 technology statements, 6 guideline rules (2 hard limits, 4 narrative).
+1. Runs `harness-targets` — targets: `.` (audited) and `apps/web` (not audited: no harness/ directory). Reads `AGENTS.md` + `harness/*.md` — extracts a sommaire, 3 organization entries, 4 environment statements, 6 guideline rules (2 hard limits, 4 narrative).
 2. Runs `harness-verify-agents .` → structural check passes 8/8.
 3. Verifies directories `src/`, `apps/web/`, `tests/` exist → 3/3. Confirms `src/main.py` entry point exists.
 4. Checks `pyproject.toml` declares `ruff`, `pytest`, `uv` → 3/3. Verifies commands run.

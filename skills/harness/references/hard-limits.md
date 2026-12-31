@@ -10,7 +10,7 @@ WHEN the agent scans for hard limits, the agent SHALL run:
 harness-scan <project-root>
 ```
 
-The command reports the config files present, every statically readable limit with its source, and each JavaScript ESLint config as a file the agent SHALL read.
+The command reports the config files present, the active git hooks (`hooks`), every statically readable limit with its source, and each JavaScript ESLint config as a file the agent SHALL read.
 
 | Limit | Files / Keys |
 |-------|--------------|

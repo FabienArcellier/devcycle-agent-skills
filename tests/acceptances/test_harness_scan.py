@@ -1,19 +1,38 @@
-"""Rule: harness-scan reports config files and statically configured hard limits."""
+"""Rule: harness-scan reports config files, git hooks and statically configured hard limits."""
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
 import pytest
 
 
-def run_scan(directory: Path) -> subprocess.CompletedProcess[str]:
+def hook_environment() -> dict[str, str]:
+    """Return the environment with the developer global git config disabled."""
+    return {**os.environ, 'GIT_CONFIG_GLOBAL': '/dev/null'}
+
+
+def run_scan(directory: Path, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     """Run the installed harness-scan command on directory."""
     return subprocess.run(
         ['harness-scan', str(directory)],
         capture_output=True,
         text=True,
+        env=env,
     )
+
+
+def init_repository(path: Path) -> None:
+    """Create a real git repository in path."""
+    subprocess.run(['git', 'init', '-q', str(path)], check=True, env=hook_environment())
+
+
+def write_hook(path: Path, executable: bool = True) -> None:
+    """Write a hook script at path with the requested executable bit."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('#!/bin/sh\nexit 0\n', encoding='utf-8')
+    path.chmod(0o755 if executable else 0o644)
 
 
 def test_scan_should_report_statically_readable_limits(tmp_path: Path) -> None:
@@ -215,3 +234,93 @@ def test_scan_should_list_unreadable_config_and_continue(tmp_path: Path, name: s
     payload = json.loads(result.stdout)
     assert [item['file'] for item in payload['unreadable']] == [name]
     assert [item['value'] for item in payload['limits']] == [91]
+
+
+def test_scan_should_report_only_active_git_hooks(tmp_path: Path) -> None:
+    """Rule: harness-scan reports executable hooks named after a git hook and omits the others."""
+    init_repository(tmp_path)
+    hooks_dir = tmp_path / '.git' / 'hooks'
+    write_hook(hooks_dir / 'pre-commit')
+    write_hook(hooks_dir / 'commit-msg')
+    write_hook(hooks_dir / 'pre-commit.sample')
+    write_hook(hooks_dir / 'post-commit', executable=False)
+    write_hook(hooks_dir / 'helper')
+
+    result = run_scan(tmp_path, env=hook_environment())
+
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)['hooks'] == ['.git/hooks/commit-msg', '.git/hooks/pre-commit']
+
+
+def test_scan_should_read_hooks_from_configured_hooks_path(tmp_path: Path) -> None:
+    """Rule: harness-scan reads hooks from core.hooksPath from the root and a sub-project."""
+    init_repository(tmp_path)
+    subprocess.run(
+        ['git', '-C', str(tmp_path), 'config', 'core.hooksPath', 'custom/hooks'],
+        check=True,
+        env=hook_environment(),
+    )
+    write_hook(tmp_path / 'custom' / 'hooks' / 'pre-commit')
+    write_hook(tmp_path / '.git' / 'hooks' / 'commit-msg')
+
+    root_result = run_scan(tmp_path, env=hook_environment())
+
+    assert root_result.returncode == 0, root_result.stderr
+    assert json.loads(root_result.stdout)['hooks'] == ['custom/hooks/pre-commit']
+
+    sub_project = tmp_path / 'sub'
+    sub_project.mkdir()
+    sub_result = run_scan(sub_project, env=hook_environment())
+
+    assert sub_result.returncode == 0, sub_result.stderr
+    assert json.loads(sub_result.stdout)['hooks'] == ['../custom/hooks/pre-commit']
+
+
+def test_scan_should_report_no_hooks_in_repository_without_active_hook(tmp_path: Path) -> None:
+    """Rule: a repository with no installed hook reports an empty hooks list."""
+    init_repository(tmp_path)
+
+    result = run_scan(tmp_path, env=hook_environment())
+
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)['hooks'] == []
+
+
+def test_scan_should_report_no_hooks_outside_git(tmp_path: Path) -> None:
+    """Rule: a directory outside git reports an empty hooks list."""
+    plain = tmp_path / 'plain'
+    plain.mkdir()
+
+    result = run_scan(plain, env=hook_environment())
+
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)['hooks'] == []
+
+
+@pytest.mark.parametrize(
+    'relative_path',
+    [
+        '.pre-commit-config.yaml',
+        '.pre-commit-config.yml',
+        '.husky/pre-commit',
+        '.husky/commit-msg',
+        'lefthook.yml',
+        'lefthook.toml',
+        '.lefthook.yaml',
+        '.lefthook.json',
+        '.githooks/pre-commit',
+    ],
+)
+def test_scan_should_list_hook_config_files_in_clone(tmp_path: Path, relative_path: str) -> None:
+    """Rule: hook configuration files are listed in a clone with no installed hook."""
+    init_repository(tmp_path)
+    target = tmp_path / relative_path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text('', encoding='utf-8')
+
+    result = run_scan(tmp_path, env=hook_environment())
+
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert relative_path in payload['config_files']
+    assert payload['hooks'] == []

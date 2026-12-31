@@ -240,3 +240,18 @@ def test_verify_should_not_report_order_error_for_sorted_sommaire_with_errored_d
     assert result.returncode == 1
     assert 'harness/beta.md' in result.stdout
     assert 'not in the correct order' not in result.stdout
+
+
+def test_verify_should_report_empty_description(tmp_path: Path) -> None:
+    """Rule: an empty description is still reported as empty."""
+    (tmp_path / 'harness').mkdir()
+    (tmp_path / 'harness' / 'empty.md').write_text(
+        '---\ntitle: Empty\ndescription:\n---\n\n# Empty\n',
+        encoding='utf-8',
+    )
+    write_agents(tmp_path / 'AGENTS.md', ['- [harness/empty.md](harness/empty.md) - Empty topic'])
+
+    result = run_verify(tmp_path, fix=False)
+
+    assert result.returncode == 1
+    assert 'harness/empty.md: description is empty' in result.stdout

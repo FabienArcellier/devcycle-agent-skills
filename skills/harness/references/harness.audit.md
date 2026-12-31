@@ -43,11 +43,15 @@ The agent SHALL **explicitly mark every guideline's checkable type** (`exact` or
 
 ### 0. Discover targets
 
-WHEN the scope is `repo` or `all`, the agent SHALL run `harness-targets [PROJECT_ROOT]` before loading the guidelines, then SHALL audit each target that has a `harness/` directory against its own documents.
+WHEN an audit starts, whatever its scope, the agent SHALL run `harness-targets [PROJECT_ROOT]` before loading the guidelines, then SHALL audit each target that has a `harness/` directory against its own documents.
+
+IF `harness-targets` is not installed, THEN the agent SHALL search manually for every `AGENTS.md` under the project root, outside dependency and build directories, and SHALL check each one for a sibling `harness/` directory.
 
 WHEN a target is not audited, the agent SHALL list it as "not audited" with its reason.
 
 WHEN a target has `harness_exists: false`, the agent SHALL list it as "not audited: no harness/ directory", SHALL keep it out of the scores, and SHALL propose its migration with `/harness.init` in the improvement plans.
+
+IF no target has a `harness/` directory, THEN the agent SHALL report no score and SHALL still list each target and propose its migration.
 
 ### 1. Load the guidelines
 
@@ -59,7 +63,7 @@ WHEN a target has `harness_exists: false`, the agent SHALL list it as "not audit
    - every **technology** statement (commands, tooling, pinned versions)
 3. The agent SHALL normalize the rules into a checklist and group rules that share a topic into one **guideline** with multiple **checks**.
 
-IF no rules at all are found in the harness documents, THEN the agent SHALL report an audit score of `0/1` with a recommendation to run `/harness.init`.
+IF no rules at all are found in the harness documents of the audited targets, THEN the agent SHALL report an audit score of `0/1` with a recommendation to run `/harness.init`.
 
 ### 2. Audit structure (always)
 

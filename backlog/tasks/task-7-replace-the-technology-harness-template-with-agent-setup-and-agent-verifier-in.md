@@ -28,6 +28,8 @@ Add a `harness/agent-setup.md` template. It describes how to install and configu
 
 Remove `harness/technology.md` from the harness skill for good: an agent can easily rebuild that map. In a repository that already has this document, `/harness.init` moves the useful content to the new documents, then proposes its deletion.
 
+A project that was initialized before this change keeps its old documents. `/harness.audit` reports them as deprecated and proposes the same migration.
+
 The agent capabilities live directly in `AGENTS.md`, with links to `agent-setup.md` and `agent-verifier.md`.
 
 ### Benefits
@@ -63,6 +65,10 @@ A read of the template finds the agent install and configuration steps and a sep
 
 `references/harness.init.md` moves the useful content to the new documents and asks the user before the deletion.
 
+- [ ] Make `/harness.audit` deprecate the old documents and propose the migration
+
+`references/harness.audit.md` reports `harness/technology.md` as deprecated and reports a missing `agent-setup.md` or `agent-verifier.md`. It proposes the migration and changes nothing before the user accepts. `harness.init.md` and `harness.audit.md` point to one shared migration procedure, `references/migrate-technology.md`: move only what no config file holds, update the `AGENTS.md` links, ask before the deletion of `technology.md`.
+
 - [ ] Make `AGENTS.md` carry the agent capabilities as links to the agent documents
 
 In `references/agents.template.md`, `## Agent capabilities` links `agent-setup.md` and `agent-verifier.md` and repeats none of their commands.
@@ -73,7 +79,7 @@ In `references/agents.template.md`, `## Agent capabilities` links `agent-setup.m
 
 - [ ] Remove the `technology.md` template and move its remaining uses to the new documents
 
-`rg -n -i "technology" skills/harness` returns no reference to `technology.md` and no technology pillar. `SKILL.md`, `agents.template.md` (including `## Agent capabilities`), `harness.audit.md`, `harness.improve.md`, `harness.retro.md` and `harness.add.md` agree.
+`rg -n -i "technology" skills/harness` returns only the deprecation and migration instructions, and no technology pillar. `SKILL.md`, `agents.template.md` (including `## Agent capabilities`), `harness.audit.md`, `harness.improve.md`, `harness.retro.md` and `harness.add.md` agree.
 
 - [ ] Run the work review
 
@@ -90,6 +96,7 @@ Each command of `harness/work-review.md` that matches a changed path exits 0.
 - `skills/harness/references/harness.add.md`
 - `skills/harness/references/agent-verifier.template.md` (new)
 - `skills/harness/references/agent-setup.template.md` (new)
+- `skills/harness/references/migrate-technology.md` (new)
 - `skills/harness/scripts/scan.py`
 - `tests/acceptances/test_harness_scan.py`
 
@@ -107,7 +114,7 @@ Each command of `harness/work-review.md` that matches a changed path exits 0.
   - Scenario: the skill metadata and repository invariants stay green
   - Environment: repository files
   - Runner: `uv run pytest tests/checks`
-- Behavior deliberately not tested: the templates and command references; they are agent instruction text with no executable behavior.
+- Behavior deliberately not tested: the templates, command references and migration procedure; they are agent instruction text with no executable behavior.
 
 ## Implementation note
 

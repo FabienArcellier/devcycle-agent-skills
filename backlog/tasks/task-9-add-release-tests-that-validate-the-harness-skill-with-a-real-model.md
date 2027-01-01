@@ -19,10 +19,12 @@ For each scenario and each trial, the runner:
 
 1. extracts `skills/harness` of the tested commit with `git archive`, so uncommitted changes are never tested;
 2. copies a fixture project into a temporary directory and initializes git;
-3. builds an empty home that holds only the extracted skill and its command wrappers, with the `harness-*` CLI installed from the same extract;
+3. builds an empty home that holds only the extracted skill, its command wrappers and the host provider block of the tested model, with the `harness-*` CLI installed from the same extract;
 4. runs `opencode run --standalone --auto --format json --model <model> "<prompt>"` in a `bwrap` sandbox;
 5. keeps the transcript, the final diff and the answer of the model;
 6. grades the trial and adds it to the report.
+
+Default models: tested `litellm/deepseek-v4.1-flash`, judge `claude-agent/opus`.
 
 This task delivers the runner, the report and two scenarios:
 
@@ -65,7 +67,7 @@ An infrastructure failure (sandbox, authentication, quota, timeout) is reported 
 
 ### Risks
 
-- The sandbox confines writes, not the network: the agent can read the API key passed to it and reach any host. Use a key with a spending limit.
+- The sandbox confines writes, not the network: the agent can read the LiteLLM key of its home and reach any host. Use a key with a spending limit.
 - Each campaign costs model calls, and 3 trials do not prove a behavior.
 - Transcripts can hold private data, and the repository is public.
 - The campaign needs Linux with unprivileged user namespaces; elsewhere every trial is `not run`.
@@ -76,7 +78,7 @@ An infrastructure failure (sandbox, authentication, quota, timeout) is reported 
 
 - [ ] Prototype the sandbox and the isolation of the tested revision --pause
 
-From a throwaway script outside the repository, one cheap headless run uses a skill copy with a marker added to `SKILL.md`. Its transcript shows the marker and a `harness-*` binary of the sandbox. The same run is asked to write `~/probe` and `/opt/probe`: neither exists on the host. `readlink -f ~/.config/opencode/skills/harness` and the checksums of `~/.local/bin/harness-*` are the same before and after. Record under `Implementation note` the event types that carry the session id, skill load, shell command, answer and cost.
+From a throwaway script outside the repository, one cheap headless run uses a skill copy with a marker added to `SKILL.md`. Its transcript shows the marker and a `harness-*` binary of the sandbox. The run uses `litellm/deepseek-v4.1-flash`. The same run is asked to write `~/probe` and `/opt/probe`: neither exists on the host. `readlink -f ~/.config/opencode/skills/harness` and the checksums of `~/.local/bin/harness-*` are the same before and after. A second headless run with `claude-agent/opus`, outside the sandbox, from an empty directory and with every tool denied, is asked to write a file: the file does not exist. Record under `Implementation note` the event types that carry the session id, skill load, shell command, answer and cost.
 
 - [ ] Exclude `tests/release/` from pytest and its fixtures and outputs from Ruff
 
@@ -96,7 +98,7 @@ The script check, sandbox and `not run` entries of the Test Plan pass.
 
 - [ ] Add the judge and the Markdown report
 
-The judge gets the rubric, diff, answer and transcript as an attached file and returns JSON. A verdict whose quote is absent from the evidence becomes `invalid`, and a failed judge call `not run`; neither changes the exit code. The judge, report, comparison and secret entries of the Test Plan pass.
+The judge runs on the host, outside the sandbox, from an empty directory and with every tool denied, because the transcript is untrusted. It gets the rubric, diff, answer and transcript as an attached file and returns JSON. A verdict whose quote is absent from the evidence becomes `invalid`, and a failed judge call `not run`; neither changes the exit code. The judge, report, comparison and secret entries of the Test Plan pass.
 
 - [ ] Document the release test level
 
@@ -154,8 +156,8 @@ All entries: test category acceptance — `tests/acceptances/test_release_run.py
   - Environment: common, two campaigns in the same output directory
   - Runner: `uv run pytest tests/acceptances/test_release_run.py`
 - Test category: acceptance — `tests/acceptances/test_release_run.py`
-  - Scenario: the value of a passed credential appears in no output file, even when the agent prints it
-  - Environment: common, fake `opencode` that prints its environment
+  - Scenario: the API key of the tested provider appears in no output file, even when the agent prints it; the sandbox home holds no other provider
+  - Environment: common, host configuration under a temporary `HOME` with two providers and fake keys, fake `opencode` that prints its configuration
   - Runner: `uv run pytest tests/acceptances/test_release_run.py`
 - Test category: check — `tests/checks/test_adr_summary_should_be_up_to_date.py` (existing)
   - Scenario: the ADR summary lists ADR 0005
@@ -165,11 +167,20 @@ All entries: test category acceptance — `tests/acceptances/test_release_run.py
 
 ## Implementation note
 
-Assumptions to confirm, because planning ran without a human; `flags.planned` stays `false` until then:
+Decided by the maintainer:
 
-- Default models: tested `openrouter/deepseek/deepseek-v4.1-flash`, judge `openrouter/anthropic/claude-sonnet-5.6`.
-- Credentials: only the environment variables named by `--pass-env` (default `OPENROUTER_API_KEY`) enter the sandbox. The alternative, `opencode auth export` and `import`, supports the stored providers but exposes every stored secret to the agent.
+- Tested model `litellm/deepseek-v4.1-flash`, judge `claude-agent/opus`, both overridable on the command line.
+
+Assumption to confirm; `flags.planned` stays `false` until then:
+
 - Detection of the planted violations is blocking at 2/3.
+
+Model and credential facts (probes of 2027-01-01, OpenCode 2.3.2):
+
+- The sandbox home needs only `.config/opencode/opencode.json` with the `provider.litellm` block of the host file. Its `baseURL` is local and the network is shared, so a run answers. The block holds the API key: write it with mode 600 and delete the home after the trial.
+- A tested model whose provider has no block in the host configuration is reported as `not run`.
+- `claude-agent/opus` answers `claude-opus-5-6`. It is an alias that can move. `claude-agent/claude-opus-5-6` is not in the model list (`provider.no-route`).
+- `claude-agent` uses the Claude login of the host, which never enters the sandbox.
 
 Findings from planning probes (OpenCode 2.3.2, bubblewrap 0.6.1, no model call):
 
@@ -177,7 +188,7 @@ Findings from planning probes (OpenCode 2.3.2, bubblewrap 0.6.1, no model call):
 - A mount point must be under a writable mount: `/work` fails on the read-only root, `$HOME/project` works.
 - The home mount hides the tools. Bind read-only the directories of `opencode` and `uv`, and `uv python dir`, where the interpreter of the installed CLI resolves.
 - `uv tool install` writes absolute shebangs: set `UV_TOOL_DIR` and `UV_TOOL_BIN_DIR` on the host and bind them at the same path in the sandbox.
-- `auth.json` is not enough, contrary to the research report: stored credentials live in the `credential` table of `opencode.db`. `OPENROUTER_API_KEY` in the environment lists the OpenRouter models.
+- `auth.json` is not enough, contrary to the research report: stored credentials live in the `credential` table of `opencode.db`.
 - `opencode api skill.list` returned an empty list on the host and in the sandbox, so it does not prove which skill is loaded. Use the transcript.
 - The network is shared with the host, so a second server on the managed service port fails; keep `--standalone`.
 - `/tmp` and the repository are hidden in the sandbox, so the fake `opencode` needs a `/usr/bin/env python3` shebang and its directory bound; `/usr/bin/python3` is 3.10.

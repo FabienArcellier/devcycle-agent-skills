@@ -3,7 +3,7 @@ id: task-8
 depends: []
 flags:
   researched: true
-  planned: false
+  planned: true
   implemented: false
   reviewed: false
   done: false
@@ -21,13 +21,19 @@ Keep a harness from growing too verbose for the model that reads it. Two separat
    | each `harness/*.md` | 1500 |
    | `AGENTS.md` and `harness/*.md` together | 6000 |
 
-   An overrun prints a warning and leaves the exit code unchanged. The budgets are starting values that a project can adjust.
+   An overrun prints a warning and leaves the exit code unchanged. The budgets are starting values that a project adjusts in an optional `harness/budgets.toml`, where a missing key keeps its default:
 
-2. **`/harness.audit weight`**: it finds the sentences that the target model does not need.
-   - The scope is explicit and stays out of `all`, because it starts subagents and costs more.
+   ```toml
+   agents = 1000    # AGENTS.md
+   document = 1500  # each harness/*.md
+   total = 6000     # AGENTS.md and harness/*.md together
+   ```
+
+2. **`/harness.audit weight [model]`**: it finds the sentences that the target model does not need.
+   - The scope is explicit and stays out of `all`, because it starts agents and costs more.
    - It starts with the files that the size budget flags.
    - It sorts project facts from behaviour rules. A project fact stays, unless the agent can derive it from the repository.
-   - It gives each behaviour rule 3 trials: a fresh subagent on the target model does a small task without the harness.
+   - It gives each behaviour rule 3 trials: a fresh headless agent on the target model does a small task in a copy of the project without the harness.
    - It proposes a rule for deletion only when all 3 trials follow it. The user decides.
    - A rule about security or an irreversible action stays, whatever the trials show.
    - The report names the tested model, lists each proposed sentence with its evidence and gives no compliance score.
@@ -42,7 +48,9 @@ Keep a harness from growing too verbose for the model that reads it. Two separat
 
 - A size threshold can push authors to compress or split a document artificially.
 - 3 trials do not prove that a rule is useless.
-- A subagent that still loads `AGENTS.md` or `harness/` follows the rule, so the trial wrongly marks it as useless.
+- A trial agent that still receives the rule, from the harness or from a user-level instruction file, follows it, so the trial wrongly marks it as useless.
+- A trial task that never calls for the rule proves nothing about it.
+- A trial agent runs commands on the host, outside a sandbox.
 
 ## Implementation Plan
 
@@ -50,58 +58,92 @@ Keep a harness from growing too verbose for the model that reads it. Two separat
 
 - [ ] Warn on a budget overrun in `harness-verify-agents`
 
-`uv run pytest tests/acceptances/test_harness_verify_agents.py` passes with the Test Plan cases.
+`verify()` fills `warnings` as soon as the harness documents are found, before its sommaire early return. `main` prints them in both modes, and `--quiet` hides them in both modes. A warning names the file (or the total), the estimate, the budget and `harness/budgets.toml`. An estimate warns when `characters / 4 > budget`, without rounding. The budget, `--fix` and `--quiet` entries of the Test Plan pass.
 
-- [ ] Let a project adjust the budgets
+- [ ] Read the adjusted budgets from `harness/budgets.toml`
 
-A test proves that an adjusted budget changes the warnings, and `references/harness.audit.md` or `INSTALL.md` says how to set it.
+Invalid TOML, an unknown key or a value that is not a positive integer is an error that names the file and exits 1. The adjusted and invalid budget entries of the Test Plan pass.
 
-- [ ] Add the `weight` scope to `/harness.audit`
+- [ ] Document the budgets in `references/harness.audit.md`
 
-A read of `references/harness.audit.md` finds each bullet of point 2 of the Description, written per `docs/adr/0003-skill-instructions.md`, with its own report format.
+The structure section gives the three defaults and the `harness/budgets.toml` keys, and says that a warning calls for the `weight` scope, not for compressing or splitting the document.
 
-- [ ] List the `weight` scope where the audit scopes appear
+- [ ] Write the `weight` procedure in `references/harness.audit.weight.md`
 
-`rg -n "harness.audit" skills/harness` shows no scope list that omits `weight`.
+A read finds each bullet of point 2 of the Description and each step of "Weight procedure" below, written per `harness/skill-instructions.md`, and a report format without score.
+
+- [ ] Expose the `weight` scope
+
+`references/harness.audit.md` lists `weight [model]` in its scopes, says that neither `repo` nor `all` runs it, and sends it to the new reference instead of sections 1 to 8. `SKILL.md` names `weight` in the command table and says when to use it. `rg -n "harness.audit" skills/harness` shows no scope list that omits `weight`.
+
+- [ ] Try the `weight` procedure on one behaviour rule of `harness/harness-docs-adr.md`
+
+The leak check and 3 trials run with `litellm/deepseek-v4.1-flash`. The report follows its format, `git status --porcelain` is the same before and after, and no temporary copy remains. Fix the reference where the procedure failed, and record the observed limits under `Implementation note`.
 
 - [ ] Run the work review
 
-Each command of `harness/work-review.md` that matches a changed path exits 0.
+After `uv tool install --force .` in `skills/harness`, each command of `harness/work-review.md` that matches a changed path exits 0. `harness-verify-agents .` prints one warning, for `harness/harness-docs-adr.md`.
 
 ### Files
 
 - `skills/harness/scripts/verify_agents.py`
 - `skills/harness/references/harness.audit.md`
+- `skills/harness/references/harness.audit.weight.md` (new)
 - `skills/harness/SKILL.md`
-- `skills/harness/INSTALL.md`
 - `tests/acceptances/test_harness_verify_agents.py`
 
 ### Test Plan
 
+Common environment: `tmp_path` project with real `AGENTS.md`, `harness/*.md` and `harness/budgets.toml` files, installed command started with `subprocess.run`.
+
 - Test category: acceptance — `tests/acceptances/test_harness_verify_agents.py`
-  - Scenario: each of the three budgets warns when exceeded and stays silent at the limit; the exit code stays 0; `--fix` prints the warnings too
-  - Environment: `tmp_path` project with real `AGENTS.md` and `harness/` files
+  - Scenario: each of the three budgets is silent at the limit and warns one character above it, with exit code 0
+  - Environment: common, one parametrized case per budget
   - Runner: `uv run pytest tests/acceptances/test_harness_verify_agents.py`
 - Test category: acceptance — `tests/acceptances/test_harness_verify_agents.py`
-  - Scenario: an adjusted budget replaces the default one
-  - Environment: `tmp_path` project with real files
+  - Scenario: `--fix` prints the warnings and exits 0; `--quiet` hides them, with and without `--fix`
+  - Environment: common, one document over its budget
   - Runner: `uv run pytest tests/acceptances/test_harness_verify_agents.py`
-- Behavior deliberately not tested: the `weight` scope; it is agent instruction text with no executable behavior.
+- Test category: acceptance — `tests/acceptances/test_harness_verify_agents.py`
+  - Scenario: an adjusted budget changes the warnings, and the keys absent from the file keep their default
+  - Environment: common, `budgets.toml` with one key
+  - Runner: `uv run pytest tests/acceptances/test_harness_verify_agents.py`
+- Test category: acceptance — `tests/acceptances/test_harness_verify_agents.py`
+  - Scenario: invalid TOML, an unknown key and a non-positive value each exit 1 and name `harness/budgets.toml`, without a traceback
+  - Environment: common, one parametrized case per invalid file
+  - Runner: `uv run pytest tests/acceptances/test_harness_verify_agents.py`
+- Behavior deliberately not tested: the `weight` scope; it is agent instruction text, checked once by the real trial of its todo.
 
 ## Implementation note
 
-- In `scripts/verify_agents.py`, `verify()` already returns a `warnings` list that stays empty. The `--fix` branch of `main` discards it.
-- Open for the plan: the way to adjust the budgets (CLI option or project file), and the effect of `--quiet` on warnings.
-- Open for the plan: how to isolate a trial from the harness, for example a copy of the repository without `AGENTS.md` and `harness/`. A user-level instruction file can still leak into the subagent.
-- Estimate on 2026-12-31 for this repository: `AGENTS.md` about 360 tokens, total about 4200, and only `harness/harness-docs-adr.md` (about 2000) exceeds its budget.
+Decisions of the plan:
+
+- `harness/budgets.toml` rather than CLI options: each caller runs `harness-verify-agents <root>` and would have to repeat the options. `harness/*.md` discovery ignores the file. `scan.py` already imports `tomllib` with the `tomli` fallback.
+- The `weight` procedure has its own reference, so the other scopes do not load it.
+- A trial is a headless run, not a host subagent: a subagent inherits the project instructions and the working directory.
+
+Weight procedure:
+
+1. Find the targets as the other scopes do, then order the documents: those that `harness-verify-agents` flags first.
+2. Classify each sentence. Drop from the trials the project facts and the security or irreversible-action rules. Propose a project fact for deletion only with the repository file that gives it.
+3. Before any run, show the model, the rules to test and the number of runs, and let the user reduce the list or stop.
+4. For each trial, create a new temporary copy outside the project, then run `git init` and a first commit in it. Copy the tracked files only, which leaves out `.env` and the git history. Exclude `AGENTS.md`, `CLAUDE.md`, the other agent instruction files and the `harness/` of each target.
+5. Check for leaks: a fresh agent in a copy quotes the instructions it received. A rule found there is `not run`.
+6. Give the agent a small task that calls for the rule without stating or hinting at it, in the copy, for example `opencode run --standalone --format json --model <model> "<task>"`. Do not add `--auto`: a trial stopped by a permission is `not run`.
+7. Record each trial as `followed`, `not followed`, `not exercised` or `not run`, with a quote of the diff or of the transcript. Only 3 `followed` lead to a proposal.
+8. Delete the copies, present the report, and change the harness only for the sentences that the user accepts.
+
+Copy command, tried on this repository:
+
+`git -C <root> ls-files -z -- . ':(exclude,glob)**/AGENTS.md' ':(exclude,glob)**/CLAUDE.md' ':(exclude)harness' | tar -C <root> --null -T - -cf - | tar -x -C <copy>`
+
+`':(exclude)harness'` removes only the root `harness/` and keeps `skills/harness/`; add one exclusion per nested target.
+
+Estimate on 2027-01-01: `AGENTS.md` about 360 tokens, total about 4200; only `harness/harness-docs-adr.md` (about 2000) exceeds its budget.
 
 ## Research
 
-- Research report: not written yet
-- Key findings: none
+- Research report: `backlog/research/task-8-add-a-harness-size-budget-and-a-weight-audit-scope-to-keep-the-harness-lean.md`
+- Key findings: options A (`harness/budgets.toml`) and D (headless run in a copy) are kept. D runs without the `bwrap` home of task-9, which is Linux only; the leak check replaces it.
 
 ## Further consideration
-
-- Extend `/harness.retro` with the harness documents that sessions actually read.
-- Evaluate reference tasks with and without the harness, if the gain must be demonstrated.
-- task-7 also edits `references/harness.audit.md` and `SKILL.md`.

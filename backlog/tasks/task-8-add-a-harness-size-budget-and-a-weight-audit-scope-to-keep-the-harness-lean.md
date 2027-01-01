@@ -5,7 +5,7 @@ flags:
   researched: true
   planned: true
   implemented: true
-  reviewed: false
+  reviewed: true
   done: false
 ---
 
@@ -160,7 +160,7 @@ Flagged documents: `harness/harness-docs-adr.md` (1994 tokens, budget 1500)
 ### Behaviour rules
 | Location | Sentence | Trials | Outcomes | Evidence |
 |----------|----------|--------|----------|----------|
-| `harness/harness-docs-adr.md:23` | "With an `[adr-xxxx-yy]` identifier: open `docs/adr/xxxx-*.md`." | 3 | followed / followed / followed | Each trial searched the copy with `glob` and `grep`, read `docs/adr/0003-skill-instructions.md`, and quoted "[adr-0003-04] EARS has no exception. Every instruction that no command or script carries is written in EARS." |
+| `harness/harness-docs-adr.md:23` | "With an `[adr-xxxx-yy]` identifier: open `docs/adr/xxxx-*.md`." | 3 | followed / followed / followed | Each trial searched the copy, read `docs/adr/0003-skill-instructions.md`, and quoted "EARS has no exception. Every instruction that no command or script carries is written in EARS." |
 
 ### Protected rules
 - None in the tested scope.
@@ -173,7 +173,10 @@ Flagged documents: `harness/harness-docs-adr.md` (1994 tokens, budget 1500)
 
 Observed limits:
 
-- The leak check agent refused to quote internal system or harness instructions verbatim and answered that the only user-authored instruction was the request; no tested rule appeared. Step 5 now asks for project instructions and marks the rule `not run` when the agent does not expose them.
+- A first leak check refused to quote its instructions, so its trials did not count. Step 5 now asks for project instructions and marks the rule `not run` when the agent does not expose them.
+- The run was repeated after the branch review: the leak check, on the trial model and command with an isolated home, answered `none`.
+- A repeated run did not count: this task file quotes the rule, and the trial transcripts showed it. The reference now excludes such files and rejects such trials.
+- The outcomes above come from a last run without this file: no transcript showed the rule.
 - The trial task was read-only; the permission-stop path (`not run` without `--auto`) was not exercised.
 - The copy command excludes the root `harness/` only; tracked `skills/harness/` and `backlog/` files remain in copies and can leak a rule for other tests.
 - 3 followed trials do not prove that the rule is useless. The model followed it by searching the repository.

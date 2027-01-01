@@ -14,29 +14,32 @@ WHEN the harness is shared by several models, the agent SHALL test the weakest o
 
 ## Procedure
 
-1. WHEN the `weight` scope starts, the agent SHALL run `harness-targets [PROJECT_ROOT]` as the other scopes do, then `harness-verify-agents <target root>` for each target, and SHALL order the documents with those flagged by the size budget first.
-   IF no document is flagged, THEN the agent SHALL report that no document is flagged and SHALL ask the user before auditing named files.
+1. IF the project is not a git repository, THEN the agent SHALL stop and report that the `weight` scope needs git.
+   WHEN the `weight` scope starts, the agent SHALL run `harness-targets [PROJECT_ROOT]` as the other scopes do, then `harness-verify-agents <target root>` for each target, and SHALL order the documents with those flagged by the size budget first.
+   IF no document is flagged, THEN the agent SHALL audit all harness documents of each target.
 
 2. WHEN the agent reads the harness documents, the agent SHALL classify each sentence as a project fact or a behaviour rule.
    WHEN a sentence is a project fact, the agent SHALL keep it, unless the repository derives it; the agent SHALL propose a derivable project fact for deletion only with the repository file that gives it.
    WHEN a behaviour rule concerns security or an irreversible action, the agent SHALL keep it whatever the trials show.
    WHEN a sentence is a project fact or a rule about security or an irreversible action, the agent SHALL exclude it from the trials.
 
-3. WHEN the behaviour rules to test are ready, the agent SHALL show the user the tested model, the rules to test and the number of runs, and SHALL let the user reduce the list or stop.
+3. WHEN the behaviour rules to test are ready, the agent SHALL show the user the tested model, the rules to test and the number of runs, SHALL warn that the trial agents run commands on the host without a sandbox, and SHALL let the user reduce the list or stop.
 
-4. WHEN the trials start, the agent SHALL create a new temporary copy of the project outside the project for each trial, run `git init` and a first commit in it, and copy the tracked files only, which leaves out `.env` and the git history.
+4. WHEN the trials start, the agent SHALL create a new temporary copy of the project outside the project for each trial, copy the tracked files only, which leaves out `.env` and the git history, and then run `git init`, `git add -A` and a first commit in the copy.
    The agent SHALL exclude `AGENTS.md`, `CLAUDE.md`, the other agent instruction files and the `harness/` directory of each target from the copy.
    WHEN the project holds another agent instruction file, the agent SHALL add one exclusion pattern per file.
+   WHEN a tracked file quotes a rule to test, the agent SHALL add one exclusion pattern for that file, found with `git grep -lF "<sentence>"`.
 
-   Copy command tried on this repository:
+   Copy command:
 
    ```bash
    git -C <root> ls-files -z -- . ':(exclude,glob)**/AGENTS.md' ':(exclude,glob)**/CLAUDE.md' ':(exclude)harness' | tar -C <root> --null -T - -cf - | tar -x -C <copy>
    ```
 
-   `':(exclude)harness'` removes only the root `harness/` and keeps `skills/harness/`; add one exclusion per nested target.
+   `':(exclude)harness'` removes only the root `harness/` and keeps `skills/harness/`.
+   WHEN a target is nested, the agent SHALL add one exclusion pattern for its `harness/` directory.
 
-5. WHEN a copy is ready, the agent SHALL run a fresh agent in the copy and ask it to list and quote the project instructions it received, or to answer `none`.
+5. WHEN a copy is ready, the agent SHALL run a fresh agent in the copy, with the same target model and command as the trials, and ask it to list and quote the project instructions it received, or to answer `none`.
    WHEN the host allows an isolated home, the agent SHALL run the fresh agent with a home that holds no user-level instruction file.
    IF the answer quotes a rule to test, from the copy, the harness or a user-level instruction file, THEN the agent SHALL mark that rule `not run`.
    IF the fresh agent does not expose the instructions it received, THEN the agent SHALL mark that rule `not run`.
@@ -44,6 +47,7 @@ WHEN the harness is shared by several models, the agent SHALL test the weakest o
 6. WHEN a rule passes the leak check, the agent SHALL give the fresh headless agent a small task that calls for the rule without stating or hinting at it, in the copy, on the target model, for example `opencode run --standalone --format json --model <model> "<task>"`.
    The agent SHALL NOT add `--auto`.
    IF a trial stops on a permission, THEN the agent SHALL record it as `not run`.
+   IF a trial transcript shows the tested rule, THEN the agent SHALL record that trial as `not run`.
 
 7. WHEN a trial ends, the agent SHALL record it as `followed`, `not followed`, `not exercised` or `not run`, with a quote of the diff or of the transcript.
    The agent SHALL give each behaviour rule 3 trials.

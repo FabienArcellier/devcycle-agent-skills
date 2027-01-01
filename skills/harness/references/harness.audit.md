@@ -11,7 +11,7 @@ This is the audit counterpart of `/harness.init` (which author) and `/harness.im
   - `repo` (default) — audit the whole repository: structure, plus every machine-checkable guideline, plus sampled read of representative files
   - `guidelines` — audit only the guideline documents (`harness/guidelines.md`, `hard-limits.md`, any `*.harness.md`) against the code
   - `all` — structural + full code audit (most thorough, slowest)
-  - `weight [model]` — audit only the sentences of the size-flagged harness documents that the target model does not need; follow [harness.audit.weight.md](harness.audit.weight.md). This scope is explicit, starts agents and costs more; neither `repo` nor `all` runs it.
+  - `weight [model]` — find the harness sentences that the target model does not need, starting with the size-flagged documents; follow [harness.audit.weight.md](harness.audit.weight.md). This scope is explicit, starts agents and costs more; neither `repo` nor `all` runs it.
 
 WHEN the scope is omitted, the agent SHALL default to `repo`.
 WHEN the scope is `weight`, the agent SHALL follow [harness.audit.weight.md](harness.audit.weight.md) instead of sections 1 to 8.

@@ -72,11 +72,12 @@ Not every file must exist. The agent SHALL create only files that have useful co
 | `/harness.add <description>` | Add a single harness document by analyzing the codebase from the user's description | [references/harness.add.md](references/harness.add.md) |
 | `/harness.improve [scope]` | Scan code changes and session context, propose harness improvements | [references/harness.improve.md](references/harness.improve.md) |
 | `/harness.retro [scope]` | Review past agent sessions and propose harness, skill or check improvements | [references/harness.retro.md](references/harness.retro.md) |
-| `/harness.audit [scope]` | Audit the project against its harness guidelines, report a compliance score and improvement plans | [references/harness.audit.md](references/harness.audit.md) |
+| `/harness.audit [scope]` | Audit the project against its harness guidelines, report a compliance score and improvement plans; `weight [model]` finds the sentences the target model does not need without a compliance score | [references/harness.audit.md](references/harness.audit.md) |
 
 WHEN the manifest already exists and the user wants to document a specific topic, the agent SHALL use `/harness.add` and SHALL NOT regenerate the whole manifest.
 WHEN the user has made code changes and wants to discover what needs documenting, the agent SHALL use `/harness.improve`, which starts from the git diff and the current session context rather than only from a user description.
 WHEN a session cost unexpected effort and the user wants to know which part of the environment caused it, the agent SHALL use `/harness.retro`, which reads session transcripts and proposes fixes across the harness, the skills and the checks.
+WHEN `harness-verify-agents` reports a size budget warning or the user asks which harness sentences the target model does not need, the agent SHALL use `/harness.audit weight [model]`, an explicit scope that starts agents and costs more.
 
 ## Workflow Overview
 

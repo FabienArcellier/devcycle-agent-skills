@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify AGENTS.md sommaire matches harness/ frontmatters.
+"""Verify AGENTS.md sommaire matches harness/ frontmatters and check size budgets.
 
 Checks performed:
   1. Every harness/*.md file has a sommaire entry in AGENTS.md
@@ -8,6 +8,7 @@ Checks performed:
   4. Entries are sorted by file name
   5. All required frontmatter fields are present (title, description)
   6. The AUTO-GENERATED marker is present
+  7. AGENTS.md, each harness/*.md and their total stay within their token budgets
 
 Usage:
   python verify_agents.py [PROJECT_ROOT] [--fix] [--quiet]
@@ -22,6 +23,11 @@ from pathlib import Path
 
 import click
 import yaml
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10
+    import tomli as tomllib
 
 # ---------------------------------------------------------------------------
 # Frontmatter parsing
@@ -114,6 +120,75 @@ class SommaireEntry:
 SOMMAIRE_ENTRY_RE = re.compile(r'^-\s+\[(harness/[^\]]+)\]\((harness/[^)]+)\)\s*-\s*(.+)$')
 
 AUTO_GEN_RE = re.compile(r'<!--\s*AUTO-GENERATED', re.IGNORECASE)
+
+BUDGETS_FILE = 'harness/budgets.toml'
+DEFAULT_BUDGETS = {'agents': 1000, 'document': 1500, 'total': 6000}
+
+
+# ---------------------------------------------------------------------------
+# Size budgets
+# ---------------------------------------------------------------------------
+
+
+def read_budgets(project_root: Path) -> tuple[dict[str, int], list[str]]:
+    """Read harness/budgets.toml and merge it over the default budgets.
+
+    A missing file keeps every default. Invalid TOML, an unknown key or a
+    value that is not a positive integer returns an error naming the file.
+    """
+    defaults = dict(DEFAULT_BUDGETS)
+    budgets_path = project_root / BUDGETS_FILE
+    if not budgets_path.exists():
+        return defaults, []
+
+    try:
+        data = tomllib.loads(budgets_path.read_text(encoding='utf-8'))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError, OSError) as exc:
+        return defaults, [f'{BUDGETS_FILE}: invalid TOML: {exc}']
+
+    errors: list[str] = []
+    budgets = dict(defaults)
+    for key, value in data.items():
+        if key not in DEFAULT_BUDGETS:
+            errors.append(f'{BUDGETS_FILE}: unknown key: {key}')
+        elif isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            errors.append(f'{BUDGETS_FILE}: {key} must be a positive integer, got {value!r}')
+        else:
+            budgets[key] = value
+
+    if errors:
+        return defaults, errors
+    return budgets, []
+
+
+def budget_warnings(project_root: Path, docs: list[HarnessDoc], budgets: dict[str, int]) -> list[str]:
+    """Return one warning per file or total whose token estimate exceeds its budget."""
+    warnings: list[str] = []
+    agents_chars = len((project_root / 'AGENTS.md').read_text(encoding='utf-8'))
+    total_chars = agents_chars
+
+    if agents_chars / 4 > budgets['agents']:
+        warnings.append(
+            f'AGENTS.md is about {agents_chars / 4:g} tokens, over the {budgets["agents"]}-token budget '
+            f'(characters / 4; adjust {BUDGETS_FILE})'
+        )
+
+    for doc in docs:
+        chars = len(doc.path.read_text(encoding='utf-8'))
+        total_chars += chars
+        if chars / 4 > budgets['document']:
+            warnings.append(
+                f'harness/{doc.filename} is about {chars / 4:g} tokens, over the {budgets["document"]}-token '
+                f'budget (characters / 4; adjust {BUDGETS_FILE})'
+            )
+
+    if total_chars / 4 > budgets['total']:
+        warnings.append(
+            f'AGENTS.md and harness/*.md total is about {total_chars / 4:g} tokens, over the '
+            f'{budgets["total"]}-token budget (characters / 4; adjust {BUDGETS_FILE})'
+        )
+
+    return warnings
 
 
 # ---------------------------------------------------------------------------
@@ -249,6 +324,10 @@ def verify(project_root: Path) -> tuple[list[str], list[str]]:
     if not docs:
         errors.append('no .md files found in harness/')
         return errors, warnings
+
+    budgets, budget_errors = read_budgets(project_root)
+    errors.extend(budget_errors)
+    warnings.extend(budget_warnings(project_root, docs, budgets))
 
     # Report frontmatter errors
     for doc in docs:
@@ -445,7 +524,10 @@ def main(project_root: str, fix: bool, quiet: bool) -> None:
         for msg in messages:
             click.echo(f'  {msg}')
 
-        errors, _ = verify(root)
+        errors, warnings = verify(root)
+        if not quiet:
+            for w in warnings:
+                click.echo(f'  WARN: {w}')
         if errors:
             click.echo(f'\n  {len(errors)} error(s) remain after fix:\n')
             for err in errors:

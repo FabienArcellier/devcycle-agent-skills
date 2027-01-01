@@ -11,8 +11,11 @@ This is the audit counterpart of `/harness.init` (which author) and `/harness.im
   - `repo` (default) — audit the whole repository: structure, plus every machine-checkable guideline, plus sampled read of representative files
   - `guidelines` — audit only the guideline documents (`harness/guidelines.md`, `hard-limits.md`, any `*.harness.md`) against the code
   - `all` — structural + full code audit (most thorough, slowest)
+  - `weight [model]` — audit only the sentences of the size-flagged harness documents that the target model does not need; follow [harness.audit.weight.md](harness.audit.weight.md). This scope is explicit, starts agents and costs more; neither `repo` nor `all` runs it.
 
 WHEN the scope is omitted, the agent SHALL default to `repo`.
+WHEN the scope is `weight`, the agent SHALL follow [harness.audit.weight.md](harness.audit.weight.md) instead of sections 1 to 8.
+WHEN the scope is `repo` or `all`, the agent SHALL NOT run the `weight` scope.
 
 ## Output
 
@@ -84,6 +87,18 @@ The agent SHALL verify the mechanical integrity of the harness:
 WHEN the `harness-verify-agents` CLI is installed, the agent SHALL run `harness-verify-agents <target root>` for each audited target instead.
 
 WHEN the CLI is not installed, the agent SHALL check the listed conditions manually and count each one.
+
+The CLI also measures the harness volume in estimated tokens (`characters / 4`) against three starting budgets:
+
+| Target | Default budget (tokens) | `harness/budgets.toml` key |
+|--------|-------------------------|----------------------------|
+| `AGENTS.md` | 1000 | `agents` |
+| each `harness/*.md` | 1500 | `document` |
+| `AGENTS.md` and `harness/*.md` together | 6000 | `total` |
+
+A project adjusts the budgets in the optional `harness/budgets.toml`; a key missing from the file keeps its default.
+
+WHEN `harness-verify-agents` reports a budget warning, the agent SHALL call for the `weight` scope ([harness.audit.weight.md](harness.audit.weight.md)) instead of compressing or splitting the document.
 
 This yields a **structural score** `X/total`. These are always `exact`.
 

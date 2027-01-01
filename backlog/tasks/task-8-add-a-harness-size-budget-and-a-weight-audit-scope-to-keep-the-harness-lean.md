@@ -4,7 +4,7 @@ depends: []
 flags:
   researched: true
   planned: true
-  implemented: false
+  implemented: true
   reviewed: false
   done: false
 ---
@@ -56,31 +56,31 @@ Keep a harness from growing too verbose for the model that reads it. Two separat
 
 ### Todo
 
-- [ ] Warn on a budget overrun in `harness-verify-agents`
+- [x] Warn on a budget overrun in `harness-verify-agents`
 
 `verify()` fills `warnings` as soon as the harness documents are found, before its sommaire early return. `main` prints them in both modes, and `--quiet` hides them in both modes. A warning names the file (or the total), the estimate, the budget and `harness/budgets.toml`. An estimate warns when `characters / 4 > budget`, without rounding. The budget, `--fix` and `--quiet` entries of the Test Plan pass.
 
-- [ ] Read the adjusted budgets from `harness/budgets.toml`
+- [x] Read the adjusted budgets from `harness/budgets.toml`
 
 Invalid TOML, an unknown key or a value that is not a positive integer is an error that names the file and exits 1. The adjusted and invalid budget entries of the Test Plan pass.
 
-- [ ] Document the budgets in `references/harness.audit.md`
+- [x] Document the budgets in `references/harness.audit.md`
 
 The structure section gives the three defaults and the `harness/budgets.toml` keys, and says that a warning calls for the `weight` scope, not for compressing or splitting the document.
 
-- [ ] Write the `weight` procedure in `references/harness.audit.weight.md`
+- [x] Write the `weight` procedure in `references/harness.audit.weight.md`
 
 A read finds each bullet of point 2 of the Description and each step of "Weight procedure" below, written per `harness/skill-instructions.md`, and a report format without score.
 
-- [ ] Expose the `weight` scope
+- [x] Expose the `weight` scope
 
 `references/harness.audit.md` lists `weight [model]` in its scopes, says that neither `repo` nor `all` runs it, and sends it to the new reference instead of sections 1 to 8. `SKILL.md` names `weight` in the command table and says when to use it. `rg -n "harness.audit" skills/harness` shows no scope list that omits `weight`.
 
-- [ ] Try the `weight` procedure on one behaviour rule of `harness/harness-docs-adr.md`
+- [x] Try the `weight` procedure on one behaviour rule of `harness/harness-docs-adr.md`
 
 The leak check and 3 trials run with `litellm/deepseek-v4.1-flash`. The report follows its format, `git status --porcelain` is the same before and after, and no temporary copy remains. Fix the reference where the procedure failed, and record the observed limits under `Implementation note`.
 
-- [ ] Run the work review
+- [x] Run the work review
 
 After `uv tool install --force .` in `skills/harness`, each command of `harness/work-review.md` that matches a changed path exits 0. `harness-verify-agents .` prints one warning, for `harness/harness-docs-adr.md`.
 
@@ -140,6 +140,44 @@ Copy command, tried on this repository:
 `':(exclude)harness'` removes only the root `harness/` and keeps `skills/harness/`; add one exclusion per nested target.
 
 Estimate on 2027-01-01: `AGENTS.md` about 360 tokens, total about 4200; only `harness/harness-docs-adr.md` (about 2000) exceeds its budget.
+
+Implementation observations (2027-01-01):
+
+- Budget warnings: `skills/harness/scripts/verify_agents.py` reads `harness/budgets.toml` in `verify()` after harness discovery and before the sommaire early return. `--fix` prints warnings and `--quiet` hides them in both modes.
+- Acceptance tests: `uv run pytest tests/acceptances/test_harness_verify_agents.py` passes (18 tests).
+
+Weight trial on `harness/harness-docs-adr.md`, rule on line 23:
+
+## Harness weight report
+
+Tested model: litellm/deepseek-v4.1-flash
+Targets: `.`
+Flagged documents: `harness/harness-docs-adr.md` (1994 tokens, budget 1500)
+
+### Project facts
+- None in the tested scope.
+
+### Behaviour rules
+| Location | Sentence | Trials | Outcomes | Evidence |
+|----------|----------|--------|----------|----------|
+| `harness/harness-docs-adr.md:23` | "With an `[adr-xxxx-yy]` identifier: open `docs/adr/xxxx-*.md`." | 3 | followed / followed / followed | Each trial searched the copy with `glob` and `grep`, read `docs/adr/0003-skill-instructions.md`, and quoted "[adr-0003-04] EARS has no exception. Every instruction that no command or script carries is written in EARS." |
+
+### Protected rules
+- None in the tested scope.
+
+### Proposed deletions
+- `harness/harness-docs-adr.md:23` — "With an `[adr-xxxx-yy]` identifier: open `docs/adr/xxxx-*.md`." — Each of the 3 trials found and opened `docs/adr/0003-skill-instructions.md` and quoted the decision.
+
+### Decision
+- Pending the user's decision; the sentence stays in `harness/harness-docs-adr.md`.
+
+Observed limits:
+
+- The leak check agent refused to quote internal system or harness instructions verbatim and answered that the only user-authored instruction was the request; no tested rule appeared. Step 5 now asks for project instructions and marks the rule `not run` when the agent does not expose them.
+- The trial task was read-only; the permission-stop path (`not run` without `--auto`) was not exercised.
+- The copy command excludes the root `harness/` only; tracked `skills/harness/` and `backlog/` files remain in copies and can leak a rule for other tests.
+- 3 followed trials do not prove that the rule is useless. The model followed it by searching the repository.
+- `git status --porcelain` was the same before and after the leak check and 3 trials; no temporary copy or isolated home remains.
 
 ## Research
 

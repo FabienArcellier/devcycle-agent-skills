@@ -7,7 +7,7 @@
 ```yaml
 ---
 title: Agent verifier
-description: Agent verifier: checks to run after a change and how to fix errors
+description: "Agent verifier: checks to run after a change and how to fix errors"
 ---
 ```
 
@@ -15,10 +15,10 @@ The `description` follows the rules of [agents.template.md](agents.template.md#f
 
 ## Document shape
 
-```markdown
+````markdown
 ---
 title: Agent verifier
-description: Agent verifier: checks to run after a change and how to fix errors
+description: "Agent verifier: checks to run after a change and how to fix errors"
 ---
 
 # Agent verifier
@@ -48,7 +48,30 @@ WHEN a secret scanner is configured, the agent SHALL run it (`[scanner command]`
 ## Git hooks
 
 The agent SHALL analyze the git hooks directory to find all configured hooks.
-WHEN a hook runner exists, the agent SHALL run it (`pre-commit run`, `lefthook run`); IF no hook runner exists, THEN the agent SHALL run the checks that the hook script contains. The agent SHALL read the checks from `[hook configuration file]` and SHALL NOT rely on a command list copied here.
+
+The agent SHALL run the hooks of the pre-commit stage, and of no other stage except pre-push.
+
+WHEN a hook runner exists, the agent SHALL run its pre-commit stage on the changed files, new files included:
+
+```bash
+# pre-commit
+{ git diff -z --relative --name-only --diff-filter=d HEAD; git ls-files -z --others --exclude-standard; } | xargs -0 -r pre-commit run --files
+# lefthook
+{ git diff -z --relative --name-only --diff-filter=d HEAD; git ls-files -z --others --exclude-standard; } | lefthook run pre-commit --files-from-stdin
+```
+
+WHEN a hook runner exists and pre-push hooks exist, the agent SHALL also run the pre-push stage on the same files:
+
+```bash
+# pre-commit
+{ git diff -z --relative --name-only --diff-filter=d HEAD; git ls-files -z --others --exclude-standard; } | xargs -0 -r pre-commit run --hook-stage pre-push --files
+# lefthook
+{ git diff -z --relative --name-only --diff-filter=d HEAD; git ls-files -z --others --exclude-standard; } | lefthook run pre-push --files-from-stdin
+```
+
+IF no hook runner exists, THEN the agent SHALL run the checks that the `pre-commit` and `pre-push` hook scripts contain.
+
+The agent SHALL read the checks from `[hook configuration file]` and SHALL NOT rely on a command list copied here.
 
 ## Fixes
 
@@ -58,9 +81,10 @@ WHEN a check reports an error, the agent SHALL fix it directly, with the tool's 
 
 - [project-specific check]
 ...
-```
+````
 
 ## Writing rules
 
+- WHEN the agent writes the hook check, the agent SHALL keep only the commands of the hook runner that the project uses.
 - WHEN the agent writes the hook check, the agent SHALL name the hook configuration file and SHALL NOT copy its command list.
 - The agent SHALL keep the open `## Project checks` slot at the end for checks specific to the project.

@@ -5,7 +5,7 @@ flags:
   researched: true
   planned: true
   implemented: true
-  reviewed: false
+  reviewed: true
   done: false
 ---
 

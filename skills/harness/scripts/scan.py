@@ -6,8 +6,8 @@ Usage:
 
 The script reads static configuration files and prints JSON on stdout. A
 JavaScript ESLint config cannot be read statically, so it is listed for the
-agent to read. An unreadable or malformed config file is listed under
-`unreadable` and the scan continues.
+agent to read. An unreadable or malformed config file, or an unreadable hooks
+directory, is listed under `unreadable` and the scan continues.
 """
 
 import argparse
@@ -385,8 +385,8 @@ def discover_config_files(root: Path) -> list[str]:
     return sorted(found)
 
 
-def discover_hooks(root: Path) -> list[str]:
-    """List active git hooks in root as paths relative to root."""
+def discover_hooks(root: Path, unreadable: list[dict]) -> list[str]:
+    """List active git hooks as paths relative to root; record an unreadable directory."""
     try:
         result = subprocess.run(
             ['git', '-C', str(root), 'rev-parse', '--git-path', 'hooks'],
@@ -400,10 +400,19 @@ def discover_hooks(root: Path) -> list[str]:
     hooks_dir = Path(result.stdout.strip())
     if not hooks_dir.is_absolute():
         hooks_dir = root / hooks_dir
-    if not hooks_dir.is_dir():
+    try:
+        names = os.listdir(hooks_dir)
+        # A directory without the search bit lists its names but hides the files.
+        if not os.access(hooks_dir, os.X_OK):
+            raise PermissionError(f'Permission denied: {hooks_dir}')
+    except (FileNotFoundError, NotADirectoryError):
+        return []
+    except OSError as exc:
+        relative = Path(os.path.relpath(hooks_dir, root)).as_posix()
+        unreadable.append({'file': relative, 'reason': str(exc)})
         return []
     hooks: list[str] = []
-    for entry in hooks_dir.iterdir():
+    for entry in (hooks_dir / name for name in names):
         if not entry.is_file() or not os.access(entry, os.X_OK):
             continue
         if entry.name not in GIT_HOOK_NAMES:
@@ -461,10 +470,12 @@ def scan_directory(root: Path) -> dict:
         except (OSError, ValueError, configparser.Error) as exc:
             unreadable.append({'file': relative, 'reason': str(exc)})
 
+    hooks = discover_hooks(root, unreadable)
+
     return {
         'directory': str(root),
         'config_files': config_files,
-        'hooks': discover_hooks(root),
+        'hooks': hooks,
         'limits': limits,
         'manual_reads': manual_reads,
         'unreadable': unreadable,

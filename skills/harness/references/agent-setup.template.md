@@ -7,7 +7,7 @@
 ```yaml
 ---
 title: Agent setup
-description: Agent setup: prerequisites, install, configuration and boot command
+description: "Agent setup: prerequisites, install, configuration and boot command"
 ---
 ```
 
@@ -15,10 +15,10 @@ The `description` follows the rules of [agents.template.md](agents.template.md#f
 
 ## Document shape
 
-```markdown
+````markdown
 ---
 title: Agent setup
-description: Agent setup: prerequisites, install, configuration and boot command
+description: "Agent setup: prerequisites, install, configuration and boot command"
 ---
 
 # Agent setup
@@ -42,7 +42,7 @@ description: Agent setup: prerequisites, install, configuration and boot command
 ```bash
 [boot command]
 ```
-```
+````
 
 - The agent SHALL list in `## Prerequisites` each tool that the user installs themselves.
 - WHEN a prerequisite is missing, the agent SHALL ask the user to install it and SHALL NOT install it.

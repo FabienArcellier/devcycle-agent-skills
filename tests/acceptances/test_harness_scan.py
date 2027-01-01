@@ -297,6 +297,26 @@ def test_scan_should_report_no_hooks_outside_git(tmp_path: Path) -> None:
     assert json.loads(result.stdout)['hooks'] == []
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason='root reads every directory')
+@pytest.mark.parametrize('mode', [0o000, 0o444])
+def test_scan_should_list_unreadable_hooks_directory(tmp_path: Path, mode: int) -> None:
+    """Rule: a hooks directory that cannot be read is listed under unreadable."""
+    init_repository(tmp_path)
+    hooks_dir = tmp_path / '.git' / 'hooks'
+    write_hook(hooks_dir / 'pre-commit')
+    hooks_dir.chmod(mode)
+
+    try:
+        result = run_scan(tmp_path, env=hook_environment())
+    finally:
+        hooks_dir.chmod(0o755)
+
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload['hooks'] == []
+    assert [item['file'] for item in payload['unreadable']] == ['.git/hooks']
+
+
 @pytest.mark.parametrize(
     'relative_path',
     [

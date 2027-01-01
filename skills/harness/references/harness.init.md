@@ -9,4 +9,4 @@ WHEN the agent starts, the agent SHALL read [agent-writing.md](agent-writing.md)
 5. WHEN the target holds `harness/technology.md`, the agent SHALL read [migrate-technology.md](migrate-technology.md) and include the migration in the draft.
 6. WHILE a human is in the conversation, the agent SHALL ask at most 5 questions about rules no tool enforces (dependency direction, per-directory conventions, design charter, security).
 7. WHILE a human is in the conversation, the agent SHALL write only after they confirm the draft; the confirmation SHALL precede every write, including the migration writes.
-8. WHEN the draft is confirmed, the agent SHALL write the files and apply [migrate-technology.md](migrate-technology.md) when the target holds `harness/technology.md`; the agent SHALL run `harness-verify-agents <target-directory> --fix` until exit 0.
+8. WHEN the agent writes the files, the agent SHALL apply [migrate-technology.md](migrate-technology.md) when the target holds `harness/technology.md`, and SHALL run `harness-verify-agents <target-directory> --fix` until exit 0.

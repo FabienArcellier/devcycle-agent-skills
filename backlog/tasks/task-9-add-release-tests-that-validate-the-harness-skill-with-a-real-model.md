@@ -2,7 +2,7 @@
 id: task-9
 depends: []
 flags:
-  researched: false
+  researched: true
   planned: false
   implemented: false
   reviewed: false
